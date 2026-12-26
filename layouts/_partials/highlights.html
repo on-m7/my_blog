@@ -1,0 +1,26 @@
+{{ $pt := eq site.Language.Lang "pt" }}
+{{ $length := len . }}
+<section class="highlights" aria-roledescription="{{ cond $pt "carrossel" "carousel" }}" aria-label="{{ cond $pt "Destaques" "Highlights" }}">
+  <div class="current" aria-live="polite" aria-atomic="true">
+    {{ range $n, $p := . }}
+      <a href="{{ $p.RelPermalink }}" class="feature slide" {{ if $n }}aria-hidden="true" inert{{ end }}>
+        <div class="ftext">
+          <div class="label">{{ partial "icon.html" "star" }}{{ cond $pt "Destaques" "Highlights" }} <span class="slideNo">{{ add $n 1 }} / {{ $length }}</span></div>
+          <h1>{{ $p.Title }}</h1>
+          <p>{{ partial "description.html" $p }}</p>
+          {{ partial "meta.html" $p }}
+        </div>
+        {{ partial "stack.html" (dict "number" $n "symbol" (or $p.Params.arte (path.Base $p.Path))) }}
+      </a>
+    {{ end }}
+  </div>
+  {{ if gt $length 1 }}
+  <div class="sliderControls">
+    <button aria-label="{{ cond $pt "Destaque anterior" "Previous highlight" }}" data-skip="-1">{{ partial "icon.html" "prev" }}</button>
+    <div class="positions">
+    {{ range $n, $p := . }}<button data-slide="{{ $n }}" aria-pressed="{{ eq $n 0 }}" aria-label="{{ add $n 1 }} / {{ $length }} · {{ $p.Title }}"><i></i></button>{{ end }}
+    </div>
+    <button aria-label="{{ cond $pt "Próximo destaque" "Next highlight" }}" data-skip="1">{{ partial "icon.html" "next" }}</button>
+  </div>
+  {{ end }}
+</section>

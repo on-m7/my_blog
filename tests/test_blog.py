@@ -1,0 +1,149 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from xml.etree import ElementTree
+
+from blog import ROOT, demo_site, generate, hugo, indexes, load_views
+
+
+class BlogTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
+        cls.root = Path(cls.tmp.name)
+        demo_site(cls.root)
+        for name, extra in [("draft", "draft: true"), ("later", "publishDate: 2099-01-01"),
+                            ("expired", "expiryDate: 2021-10-10")]:
+            folder = cls.root / "content" / "posts" / name
+            folder.mkdir()
+            (folder / "index.md").write_text(f"---\ntitle: Test\ndate: 2020-01-01\n{extra}\n---\n")
+        (cls.root / "content/off-topic/cvt/index.en.md").unlink()
+        sample = cls.root / "content/posts/lab-cka/index.md"
+        with sample.open("a") as f:
+            f.write('\n{{< youtube id="0RKpf3rK57I" >}}\n')
+        config = cls.root / "hugo.yaml"
+        config.write_text(config.read_text().replace('disqusShortname: ""','disqusShortname: "test-only"'))
+        cls.data = generate(cls.root, ROOT / "examples/views.json")
+        hugo("--quiet", root=cls.root)
+        cls.out = cls.root / "public"
+
+    def test_dates_and_visibility(self):
+        self.assertEqual(self.data["pt"]["recent"], ["/posts/lab-cka", "/posts/ebpf",
+                                                     "/posts/dns", "/posts/sort", "/posts/rabbitmq",
+                                                     "/posts/git", "/off-topic/cvt", "/off-topic/escrever"])
+        self.assertEqual([g["month"] for g in self.data["pt"]["archive"]], ["2026-12","2026-11"])
+        for name in ("draft", "later", "expired"):
+            self.assertFalse((self.out / "posts" / name / "index.html").exists())
+
+    def test_languages(self):
+        self.assertEqual(self.data["en"]["off"], ["/off-topic/escrever"])
+        self.assertEqual(self.data["pt"]["off"], ["/off-topic/cvt", "/off-topic/escrever"])
+        text = (self.out/"en/index.html").read_text()
+        self.assertIn('href="/en/posts/ebpf/"', text)
+        self.assertNotIn("Fluence",text)
+        self.assertNotIn("/off-topic/cvt/",text)
+        self.assertIn("Novembro 2026", (self.out/"arquivo/index.html").read_text())
+
+    def test_carousel(self):
+        self.assertEqual(self.data["pt"]["top"], ["/posts/lab-cka", "/posts/ebpf", "/posts/dns"])
+        self.assertEqual((self.out/"index.html").read_text().count('class="feature slide"'), 3)
+        self.assertEqual(self.data["en"]["top"][-1], "/posts/dns")
+
+    def test_feed(self):
+        rss = ElementTree.parse(self.out/"index.xml")
+        self.assertEqual(len(rss.findall("channel/item")), 8)
+        off = ElementTree.parse(self.out/"off-topic/index.xml")
+        self.assertEqual(len(off.findall("channel/item")), 2)
+
+    def test_article(self):
+        page = (self.out/"posts/lab-cka/index.html").read_text()
+        self.assertIn('youtube.com/embed/0RKpf3rK57I', page)
+        self.assertIn('test-only.disqus.com/embed.js', page)
+        self.assertIn('hextra-code-block', page)
+        self.assertIn('<title>Como montei meu laboratório de Kubernetes — m7</title>', page)
+        self.assertIn('<meta name="author" content="Mateus Sena">', page)
+        self.assertIn('<meta property="og:site_name" content="m7">', page)
+
+    def test_brand_identity(self):
+        home = (self.out/"index.html").read_text()
+        self.assertIn('<title>m7 — Mateus Sena</title>', home)
+        self.assertIn('href="/favicon.svg"', home)
+        self.assertTrue((self.out/"favicon.svg").is_file())
+        rss = ElementTree.parse(self.out/"index.xml")
+        self.assertEqual(rss.findtext("channel/title"), "m7 — Mateus Sena")
+        self.assertEqual(rss.find("channel/item").findtext("{http://purl.org/dc/elements/1.1/}creator"),
+                         "Mateus Sena")
+
+    def test_reference_layout(self):
+        html = (self.out/"index.html").read_text()
+        for item in ('id="side"', 'class="primary"', 'id="pals"', 'id="mode"',
+                     'id="search"', 'data-layout="grid"', 'class="sliderControls"',
+                     'class="art"', 'class="meta"', 'id="matches"', 'class="tags"',
+                     'eBPF<small>1', 'Kubernetes<small>2', 'Linux<small>2',
+                     'Da criação das máquinas virtuais ao primeiro Pod'):
+            self.assertIn(item, html)
+        self.assertEqual(html.count('data-pal="'), 4)
+        self.assertNotIn('/posts/lab-cka/',html.split('id="items"')[1])
+        self.assertIn('circle r="39"', html)
+        self.assertNotIn('hextra-nav-container',html)
+
+    def test_filters(self):
+        for section, count in {'notas':2, 'laboratorios':3, 'off-topic':2,
+                               'tags/linux':2, 'tags/ebpf':1, 'en/notas':2}.items():
+            html = (self.out/section/'index.html').read_text()
+            self.assertEqual(html.count('class="post"'),count,section)
+            rss = ElementTree.parse(self.out/section/'index.xml')
+            self.assertEqual(len(rss.findall('channel/item')),count,section)
+
+    def test_search(self):
+        for lang, n in [('pt',8), ('en',7)]:
+            data = json.loads(next(self.out.glob(f"search-{lang}.*.json")).read_text())
+            self.assertEqual(len(data),n)
+            self.assertTrue(all((self.out / row["url"].strip("/") / "index.html").exists()
+                                for row in data))
+            self.assertTrue(all(row['url'].startswith('/en/') == (lang=='en') for row in data))
+
+    def test_empty_blog_layout(self):
+        with tempfile.TemporaryDirectory() as work:
+            import shutil
+            src = Path(work)
+            for folder in ("themes","content","assets","layouts"):
+                shutil.copytree(ROOT / folder,src / folder)
+            for folder in ("posts","off-topic"):
+                for item in (src / "content" / folder).iterdir():
+                    if item.is_dir():
+                        shutil.rmtree(item)
+            shutil.copy2(ROOT/"hugo.yaml",src/"hugo.yaml")
+            generate(src)
+            hugo("--quiet",root=src)
+            home = (src / "public/index.html").read_text()
+            for part in ('class="feature intro"', 'Nenhum artigo publicado', 'id="side"',
+                         'class="primary"', 'class="art"'):
+                self.assertIn(part,home)
+            self.assertNotIn("Artigo de exemplo",home)
+            self.assertNotIn("Como montei meu laboratório",home)
+
+    def test_reject_counts(self):
+        p = self.root/"bad.json"
+        for invalid in (-1, True, 0.4, "123"):
+            p.write_text(json.dumps({"cvt":invalid}))
+            with self.assertRaises(ValueError):
+                load_views(p)
+
+    def test_timezone_fallback_and_ties(self):
+        rows = [dict(title="A",section="posts",kind="page",path=f"content/posts/{key}/index.md",
+                     date=f"2026-03-01T0{hour}:00:00Z") for key,hour in (("a",1),("c",2),("b",2))]
+        result = indexes(rows, {})["pt"]
+        self.assertEqual(result["top"], ["/posts/b","/posts/c","/posts/a"])
+        self.assertEqual(result["archive"][0]["month"], "2026-02")
+        with self.assertRaises(ValueError):
+            indexes(rows + rows, {})
+
+    def test_empty(self):
+        self.assertEqual(indexes([], {})["pt"]["top"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

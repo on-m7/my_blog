@@ -1,0 +1,54 @@
+{{ $pt := eq site.Language.Lang "pt" }}
+{{ $catalog := partialCached "catalog.html" . site.Language.Lang }}
+{{ $rows := $catalog.all }}
+{{ $title := .Title }}
+{{ if .IsHome }}
+  {{ $title = cond $pt "Artigos recentes" "Latest posts" }}
+  {{ with $catalog.top }}
+    {{ partial "highlights.html" . }}
+    {{ if gt (len $rows) 1 }}
+      {{ $rows = where $rows "RelPermalink" "ne" (index . 0).RelPermalink }}
+    {{ else }}
+      {{ $rows = slice }}
+    {{ end }}
+  {{ else }}
+    {{ with site.GetPage "/sobre" }}
+      <a class="feature intro" href="{{ .RelPermalink }}">
+        <div class="ftext">
+          <div class="label">{{ partial "icon.html" "user" }}{{ cond $pt "Sobre o blog" "About the blog" }}</div>
+          <h1>{{ site.Title }}</h1>
+          <p>{{ .Plain | truncate 165 }}</p>
+          <span class="back">{{ cond $pt "Sobre mim" "About me" }} →</span>
+        </div>
+        {{ partial "stack.html" (dict "number" 0 "symbol" "lab-cka") }}
+      </a>
+    {{ end }}
+  {{ end }}
+{{ else if eq .Section "arquivo" }}
+  {{ range $catalog.archive }}
+    <div class="row"><h2>{{ time.Format "January 2006" (printf "%s-01T12:00:00-03:00" .month) | strings.FirstUpper }}</h2></div>
+    {{ range .pages }}{{ with site.GetPage . }}
+      <a class="ar" href="{{ .RelPermalink }}"><time>{{ replace (.Date | time.Format "02 Jan") "." "" }}</time>{{ .Title }}</a>
+    {{ end }}{{ end }}
+  {{ else }}
+    {{ partial "rows.html" (dict "title" $title "pages" (slice)) }}
+  {{ end }}
+{{ else if .IsSection }}
+  {{ if eq .Section "laboratorios" }}
+    {{ $rows = where $rows "Params.formato" "lab" }}
+  {{ else if eq .Section "notas" }}
+    {{ $rows = where $rows "Params.formato" "note" }}
+  {{ else }}
+    {{ $rows = where $rows "Section" .Section }}
+  {{ end }}
+{{ else if eq .Kind "term" }}
+  {{ $term := .RelPermalink }}{{ $rows = slice }}
+  {{ range $catalog.all }}
+    {{ if where (.GetTerms "tags") "RelPermalink" $term }}{{ $rows = $rows | append . }}{{ end }}
+  {{ end }}
+  {{ $title = printf "#%s" .LinkTitle }}
+  {{ range $catalog.topics }}{{ if eq .page.RelPermalink $term }}{{ $title = printf "#%s" .name }}{{ end }}{{ end }}
+{{ end }}
+{{ if and (ne .Section "arquivo") (not (and .IsHome (eq (len $catalog.all) 1))) }}
+  {{ partial "rows.html" (dict "title" $title "pages" $rows) }}
+{{ end }}

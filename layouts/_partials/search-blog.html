@@ -1,0 +1,14 @@
+{{ $pt := eq site.Language.Lang "pt" }}
+{{ $results := slice }}
+{{ range (partialCached "catalog.html" . site.Language.Lang).all }}
+  {{ $results = $results | append (dict "title" .Title "url" .RelPermalink "description" .Description "body" .Plain "tags" (.Params.tags | default slice)) }}
+{{ end }}
+{{ $data := resources.FromString (printf "search-%s.json" site.Language.Lang) ($results | jsonify) | fingerprint }}
+<dialog aria-label="{{ cond $pt "Busca de artigos" "Search posts" }}" data-index="{{ $data.RelPermalink }}">
+  <form method="dialog">
+    {{ partial "icon.html" "search" }}
+    <input id="q" type="search" placeholder="{{ cond $pt "O que você quer ler?" "What would you like to read?" }}" aria-label="{{ cond $pt "Buscar artigos" "Search posts" }}" autocomplete="off">
+    <button aria-label="{{ cond $pt "Fechar busca" "Close search" }}">{{ partial "icon.html" "x" }}</button>
+  </form>
+  <div id="matches"></div>
+</dialog>

@@ -1,0 +1,21 @@
+{{- /* Uma única seleção alimenta as listas, os tópicos e a busca. */ -}}
+{{- $idx := index (site.Data.indices | default dict) site.Language.Lang -}}
+{{- $all := slice -}}{{- $top := slice -}}{{- $topics := slice -}}{{- $map := newScratch -}}
+{{- range $idx.recent -}}
+  {{- with site.GetPage . -}}
+    {{- $all = $all | append . -}}
+    {{- $labels := .Params.tags -}}
+    {{- range $i, $tag := .GetTerms "tags" -}}
+      {{- $ref := .RelPermalink -}}
+      {{- if not ($map.Get $ref) -}}{{- $topics = $topics | append . -}}
+        {{- $map.Set (printf "name-%s" $ref) (index $labels $i) -}}{{- end -}}
+      {{- $map.Add $ref 1 -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- range $idx.top -}}{{- with site.GetPage . -}}{{- $top = $top | append . -}}{{- end -}}{{- end -}}
+{{- $terms := slice -}}
+{{- range $topics -}}
+  {{- $terms = $terms | append (dict "page" . "name" ($map.Get (printf "name-%s" .RelPermalink)) "count" ($map.Get .RelPermalink)) -}}
+{{- end -}}
+{{- return (dict "all" $all "top" $top "topics" $terms "archive" $idx.archive) -}}

@@ -1,0 +1,19 @@
+{{ $pt := eq site.Language.Lang "pt" }}
+<div class="row">
+  <h2>{{ .title }}</h2>
+  {{ if .pages }}<div class="toggle">
+    <button data-layout="list" aria-label="{{ cond $pt "Lista" "List" }}" title="{{ cond $pt "Lista" "List" }}">{{ partial "icon.html" "list" }}</button>
+    <button data-layout="grid" aria-label="{{ cond $pt "Grade" "Grid" }}" title="{{ cond $pt "Grade" "Grid" }}">{{ partial "icon.html" "grid" }}</button>
+  </div>{{ end }}
+</div>
+<div id="items">
+{{ range .pages }}
+  <div class="post">
+    <a href="{{ .RelPermalink }}"><h3>{{ .Title }}</h3><time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "date.html" . }}</time></a>
+    <p>{{ partial "description.html" . }}</p>
+    {{ partial "labels.html" . }}
+  </div>
+{{ else }}
+  <p class="empty">{{ cond $pt "Nenhum artigo publicado ainda." "No posts yet." }}</p>
+{{ end }}
+</div>

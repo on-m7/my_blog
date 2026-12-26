@@ -1,0 +1,32 @@
+{{ $pt := eq site.Language.Lang "pt" }}
+{{ $catalog := partialCached "catalog.html" . site.Language.Lang }}
+<aside id="side" aria-label="{{ cond $pt "Explorar" "Explore" }}">
+  <div class="label">{{ cond $pt "Explorar" "Explore" }}</div>
+  {{ $items := slice
+    (slice "/" (cond $pt "Todos os artigos" "All posts") "doc")
+    (slice "/laboratorios" (cond $pt "Laboratórios" "Labs") "lab")
+    (slice "/notas" (cond $pt "Notas rápidas" "Quick notes") "note")
+    (slice "/off-topic" "Off-topic" "cup")
+    (slice "/arquivo" (cond $pt "Arquivo" "Archive") "archive")
+    (slice "/sobre" (cond $pt "Sobre" "About") "user") }}
+  {{ range $n, $row := $items }}
+    {{ $page := site.GetPage (index $row 0) }}
+    {{ $active := eq $page.RelPermalink $.RelPermalink }}
+    <a class="sideLink{{ if ge $n 4 }} mob{{ end }}{{ if $active }} on{{ end }}" {{ if $active }}aria-current="page"{{ end }} href="{{ $page.RelPermalink }}">{{ partial "icon.html" (index $row 2) }}{{ index $row 1 }}</a>
+  {{ end }}
+  <div class="divider"></div>
+  <div class="label">{{ cond $pt "Tópicos" "Topics" }}</div>
+  {{ range $catalog.topics }}
+    <a class="sideLink topic{{ if eq .page.RelPermalink $.RelPermalink }} on{{ end }}" href="{{ .page.RelPermalink }}">{{ partial "icon.html" "hash" }}{{ .name }}<small>{{ .count }}</small></a>
+  {{ else }}
+    <p class="muted">{{ cond $pt "Os tópicos aparecem com as primeiras publicações." "Topics appear with the first posts." }}</p>
+  {{ end }}
+  <div class="divider"></div>
+  <a class="other" href="https://github.com/on-m7" rel="noopener" target="_blank">{{ partial "icon.html" "github" }}GitHub</a>
+  {{ range .Translations }}
+    <a class="other" href="{{ .RelPermalink }}" hreflang="{{ .Language.Lang }}">{{ partial "icon.html" "lang" }}{{ .Language.LanguageName }}</a>
+  {{ else }}
+    {{ range site.Home.Translations }}<a class="other" href="{{ .RelPermalink }}" hreflang="{{ .Language.Lang }}">{{ partial "icon.html" "lang" }}Blog · {{ .Language.LanguageName }}</a>{{ end }}
+  {{ end }}
+  {{ with site.Home.OutputFormats.Get "rss" }}<a class="other" href="{{ .RelPermalink }}">{{ partial "icon.html" "rss" }}RSS</a>{{ end }}
+</aside>

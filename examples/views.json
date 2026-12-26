@@ -1,0 +1,10 @@
+{
+  "lab-cka": 100,
+  "ebpf": 90,
+  "dns": 80,
+  "sort": 70,
+  "rabbitmq": 60,
+  "git": 50,
+  "cvt": 40,
+  "escrever": 30
+}

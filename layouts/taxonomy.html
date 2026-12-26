@@ -1,0 +1,6 @@
+{{ define "main" }}
+<div class="row"><h2>{{ partial "words.html" (slice "Tópicos" "Topics") }}</h2></div>
+{{ range (partialCached "catalog.html" . site.Language.Lang).topics }}
+<a class="ar" href="{{ .page.RelPermalink }}">#{{ .name }} <time>{{ .count }}</time></a>
+{{ end }}
+{{ end }}

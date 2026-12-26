@@ -1,0 +1,58 @@
+baseURL: https://m7.blog.br/
+title: m7 — Mateus Sena
+params:
+  author: Mateus Sena
+  brand: m7
+  theme:
+    default: system
+    displayToggle: true
+  footer:
+    displayCopyright: false
+    displayPoweredBy: false
+  search:
+    enable: true
+    type: flexsearch
+  highlight:
+    copy:
+      enable: true
+  disqusShortname: ""
+  navbar:
+    displayTitle: true
+    displayLogo: false
+theme: hextra
+timeZone: America/Bahia
+defaultContentLanguage: pt
+languages:
+  pt:
+    languageName: Português
+    locale: pt-BR
+    weight: 1
+    menus:
+      main:
+        - {name: Blog, pageRef: /, weight: 1}
+        - {name: Arquivo, pageRef: /arquivo/, weight: 2}
+        - {name: Off-topic, pageRef: /off-topic/, weight: 3}
+        - {name: Sobre, pageRef: /sobre/, weight: 4}
+        - {name: Buscar, params: {type: search}, weight: 5}
+        - {name: Idioma, params: {type: language-switch}, weight: 6}
+        - {name: Tema, params: {type: theme-toggle}, weight: 7}
+  en:
+    languageName: English
+    locale: en-US
+    weight: 2
+    menus:
+      main:
+        - {name: Blog, pageRef: /, weight: 1}
+        - {name: Archive, pageRef: /arquivo/, weight: 2}
+        - {name: Off-topic, pageRef: /off-topic/, weight: 3}
+        - {name: About, pageRef: /sobre/, weight: 4}
+        - {name: Search, params: {type: search}, weight: 5}
+        - {name: Language, params: {type: language-switch}, weight: 6}
+        - {name: Theme, params: {type: theme-toggle}, weight: 7}
+markup:
+  highlight:
+    noClasses: false
+  tableOfContents:
+    startLevel: 2
+    endLevel: 4
+    ordered: false

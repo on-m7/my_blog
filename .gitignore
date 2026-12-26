@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+public/
+resources/
+.hugo_build.lock
+data/indices.json
+/views.json

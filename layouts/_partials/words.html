@@ -1,0 +1,2 @@
+{{- $pt := eq site.Language.Lang "pt" -}}
+{{- return (cond $pt (index . 0) (index . 1)) -}}

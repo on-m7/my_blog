@@ -1,0 +1,8 @@
+{{ $block := transform.HighlightCodeBlock . }}
+<div class="code hextra-code-block">
+  <div class="codebar">
+    {{ or .Attributes.filename .Type "text" }}
+    <button type="button" data-copy>{{ partial "icon.html" "copy" }}{{ partial "words.html" (slice "Copiar" "Copy") }}</button>
+  </div>
+  {{ $block.Wrapped }}
+</div>

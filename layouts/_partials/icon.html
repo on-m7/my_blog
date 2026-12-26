@@ -1,0 +1,3 @@
+{{- $paths := resources.Get "icons.json" | transform.Unmarshal -}}
+<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="{{ index $paths . }}"/></svg>
+{{- /* icons of the original blog preview */ -}}

@@ -1,0 +1,20 @@
+{{ define "main" }}
+{{ $pt := eq site.Language.Lang "pt" }}
+<div class="read">
+  <article>
+    <a class="back" href="{{ site.Home.RelPermalink }}">Blog</a> /
+    {{ if site.Data.demo }}{{ cond $pt "Artigo de exemplo" "Sample post" }}{{ else if .Draft }}{{ cond $pt "Rascunho" "Draft" }}{{ else }}{{ .Parent.Title }}{{ end }}
+    <h1>{{ .Title }}</h1>
+    {{ partial "meta.html" . }}
+    <div class="prose">{{ .Content }}</div>
+    {{ partial "labels.html" . }}
+    {{ partial "components/comments.html" . }}
+  </article>
+  {{ if .Fragments.Headings }}
+  <div class="toc">
+    <div class="label">{{ cond $pt "Neste artigo" "On this page" }}</div>
+    {{ .TableOfContents }}
+  </div>
+  {{ end }}
+</div>
+{{ end }}

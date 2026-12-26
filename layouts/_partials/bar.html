@@ -1,0 +1,22 @@
+{{- $pt := eq site.Language.Lang "pt" -}}
+{{- $active := "/" -}}
+{{- if or (eq .Section "arquivo") (eq .Section "off-topic") }}{{ $active = printf "/%s/" .Section }}{{ end -}}
+{{- if eq .Path "/sobre" }}{{ $active = "/sobre/" }}{{ end -}}
+<header><div class="shell bar">
+  <button class="mob" id="menu" aria-label="{{ cond $pt "Abrir menu" "Open menu" }}" aria-controls="side" aria-expanded="false">{{ partial "icon.html" "menu" }}{{ partial "icon.html" "x" }}</button>
+  <a class="brand" href="{{ site.Home.RelPermalink }}"><svg viewBox="0 0 35 30" width="33" fill="none" stroke="var(--a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.8" aria-hidden="true"><path d="m4 5 10 10L4 25m13-1h13"/></svg>m7</a>
+  <nav class="primary" aria-label="{{ cond $pt "Principal" "Main" }}">
+    {{ range site.Menus.main }}{{ if .PageRef }}
+      <a {{ if eq .PageRef $active }}class="on" aria-current="true"{{ end }} href="{{ .URL }}">{{ .Name }}</a>
+    {{ end }}{{ end }}
+  </nav>
+  <button id="search" aria-label="{{ cond $pt "Buscar artigos" "Search posts" }}" aria-haspopup="dialog">{{ partial "icon.html" "search" }}<span>{{ cond $pt "Buscar artigos" "Search posts" }}</span><kbd>/</kbd></button>
+  <div id="pals" role="group" aria-label="{{ cond $pt "Paleta de cores" "Color palette" }}">
+    {{ $labels := cond $pt (slice "Grafite" "Azul ardósia" "Verde sálvia" "Areia") (slice "Graphite" "Slate blue" "Sage" "Sand") }}
+    {{ range $n, $label := $labels }}<button title="{{ $label }}" aria-label="{{ $label }}" data-pal="{{ $n }}"><i></i></button>{{ end }}
+  </div>
+  <div id="mode" role="group" aria-label="{{ cond $pt "Aparência" "Appearance" }}">
+    <button data-mode="light" aria-label="{{ cond $pt "Ativar modo claro" "Light mode" }}">{{ partial "icon.html" "sun" }}<span>{{ cond $pt "Claro" "Light" }}</span></button>
+    <button data-mode="dark" aria-label="{{ cond $pt "Ativar modo escuro" "Dark mode" }}">{{ partial "icon.html" "moon" }}<span>{{ cond $pt "Escuro" "Dark" }}</span></button>
+  </div>
+</div></header>

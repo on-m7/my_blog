@@ -1,0 +1,1 @@
+<div class="meta">{{ partial "icon.html" "cal" }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "date.html" . }}</time><b>·</b>{{ partial "icon.html" "clock" }}{{ math.Max 1 .ReadingTime }} {{ partial "words.html" (slice "min de leitura" "min read") }}</div>

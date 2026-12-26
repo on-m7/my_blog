@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="{{ if eq site.Language.Lang "pt" }}pt-BR{{ else }}en{{ end }}" data-p="1" data-m="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    try {
+      const html = document.documentElement
+      html.dataset.p = localStorage.getItem('ms_p') || '1'
+      html.dataset.m = localStorage.getItem('ms_m') || 'dark'
+      html.dataset.layout = localStorage.getItem('ms_v') || 'list'
+    } catch {}
+  </script>
+  {{ $pageTitle := site.Title }}
+  {{ if not .IsHome }}{{ $pageTitle = printf "%s — m7" .Title }}{{ end }}
+  {{ $description := or .Description (partial "words.html" (slice "Anotações de Mateus Sena sobre tecnologia, laboratórios e estudos pessoais." "Mateus Sena’s notes on technology, labs and personal studies.")) }}
+  <title>{{ $pageTitle }}</title>
+  <meta name="author" content="{{ site.Params.author }}">
+  <meta name="description" content="{{ $description }}">
+  <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+  <meta property="og:site_name" content="m7">
+  <meta property="og:title" content="{{ $pageTitle }}">
+  <meta property="og:description" content="{{ $description }}">
+  <meta property="og:url" content="{{ .Permalink }}">
+  <meta property="og:locale" content="{{ if eq site.Language.Lang "pt" }}pt_BR{{ else }}en_US{{ end }}">
+  <meta name="twitter:card" content="summary">
+  {{ if or hugo.IsServer site.Data.demo .Draft }}<meta name="robots" content="noindex,nofollow">{{ end }}
+  <link rel="canonical" href="{{ .Permalink }}">
+  {{ range .AllTranslations }}<link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Permalink }}">{{ end }}
+  {{ with site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}">{{ end }}
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  {{ with resources.Get "css/custom.css" | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}">{{ end }}
+  {{ with resources.Get "js/blog.js" | fingerprint }}<script defer src="{{ .RelPermalink }}"></script>{{ end }}
+</head>
+<body>
+<a href="#view" class="skip">{{ partial "words.html" (slice "Pular para o conteúdo" "Skip to content") }}</a>
+{{ partial "bar.html" . }}
+<div id="shade" hidden></div>
+<div class="shell frame">
+  {{ partial "side.html" . }}
+  <main id="view">
+    {{ block "main" . }}{{ end }}
+    <footer>
+      <span>{{ if site.Data.demo }}{{ partial "words.html" (slice "Prévia do blog · Textos de exemplo" "Preview · Sample articles") }}{{ else }}© {{ site.Title }}{{ end }}</span>
+      <button id="top">{{ partial "words.html" (slice "Voltar ao topo" "Back to top") }}</button>
+    </footer>
+  </main>
+</div>
+{{ partialCached "search-blog.html" . site.Language.Lang }}
+<div id="toast" role="status"></div>
+{{ if .Store.Get "hasMermaid" }}{{ partial "scripts/mermaid.html" . }}{{ end }}
+{{ if .Store.Get "hasMath" }}{{ partial "scripts/katex.html" . }}{{ end }}
+</body>
+</html>

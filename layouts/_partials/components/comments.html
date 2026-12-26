@@ -1,0 +1,12 @@
+{{ if and hugo.IsProduction (ne .Params.comments false) (not .Draft) }}
+{{ with site.Params.disqusShortname }}
+  {{ if not (findRE "^[a-zA-Z0-9-]+$" .) }}{{ errorf "disqusShortname inválido" }}{{ end }}
+  <div id="disqus_thread"></div>
+  <script>
+    var disqus_config=function(){this.page.url={{ $.Permalink }};this.page.identifier={{ $.RelPermalink }}}
+    const embed=document.createElement('script')
+    embed.src={{ printf "https://%s.disqus.com/embed.js" . }}
+    document.body.appendChild(embed)
+  </script>
+{{ end }}
+{{ end }}
