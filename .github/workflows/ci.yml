@@ -1,4 +1,4 @@
-name: CI do m7
+name: Test and Build Hugo Site
 
 on:
   push:
@@ -16,40 +16,44 @@ concurrency:
 
 jobs:
   tests:
-    name: Testes
+    name: Run Tests
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Check Out Repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+      - name: Set Up Python
+        uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
         with:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: requirements.txt
-      - name: Instalar dependências
+      - name: Install Dependencies
         run: python -m pip install -r requirements.txt
-      - name: Executar testes
+      - name: Run Unit Tests
         run: python -m unittest discover -s tests -v
 
   build:
-    name: Build de produção e validação
+    name: Build and Validate Site
     needs: tests
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Check Out Repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+      - name: Set Up Python
+        uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
         with:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: requirements.txt
-      - name: Gerar índices e site como no Netlify
+      - name: Build Hugo Site
         run: bash iniciar.sh build
-      - name: Conferir páginas, feeds, artigos e tags
+      - name: Validate Pages, Feeds, Posts and Tags
         shell: python
         run: |
           import json
