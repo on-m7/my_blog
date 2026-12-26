@@ -1,6 +1,9 @@
 [build]
-  command = "bash iniciar.sh build"
+  command = 'HUGO_BASEURL="${DEPLOY_PRIME_URL:-https://m7.blog.br}" bash iniciar.sh build'
   publish = "public"
 
 [build.environment]
   PYTHON_VERSION = "3.12"
+
+[context.production]
+  command = "HUGO_BASEURL=https://m7.blog.br/ bash iniciar.sh build"
