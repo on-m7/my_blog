@@ -41,7 +41,7 @@
   <main id="view">
     {{ block "main" . }}{{ end }}
     <footer>
-      <span>{{ if site.Data.demo }}{{ partial "words.html" (slice "Prévia do blog · Textos de exemplo" "Preview · Sample articles") }}{{ else }}© {{ site.Title }}{{ end }}</span>
+      <span>{{ if site.Data.demo }}{{ partial "words.html" (slice "Prévia do blog · Textos de exemplo" "Preview · Sample articles") }}{{ else }}© {{ site.Params.brand }}{{ end }}</span>
       <button id="top">{{ partial "words.html" (slice "Voltar ao topo" "Back to top") }}</button>
     </footer>
   </main>
