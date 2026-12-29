@@ -10,12 +10,17 @@ params:
     displayCopyright: false
     displayPoweredBy: false
   search:
-    enable: true
-    type: flexsearch
+    enable: false
   highlight:
     copy:
       enable: true
+  commentProvider: disqus
   disqusShortname: ""
+  giscus:
+    repo: on-m7/my_blog
+    repoID: ""
+    category: Announcements
+    categoryID: ""
   navbar:
     displayTitle: true
     displayLogo: false

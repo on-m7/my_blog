@@ -1,14 +1,24 @@
 {{ $pt := eq site.Language.Lang "pt" }}
-{{ $results := slice }}
-{{ range (partialCached "catalog.html" . site.Language.Lang).all }}
-  {{ $results = $results | append (dict "title" .Title "url" .RelPermalink "description" .Description "body" .Plain "tags" (.Params.tags | default slice)) }}
-{{ end }}
-{{ $data := resources.FromString (printf "search-%s.json" site.Language.Lang) ($results | jsonify) | fingerprint }}
-<dialog aria-label="{{ cond $pt "Busca de artigos" "Search posts" }}" data-index="{{ $data.RelPermalink }}">
-  <form method="dialog">
-    {{ partial "icon.html" "search" }}
-    <input id="q" type="search" placeholder="{{ cond $pt "O que você quer ler?" "What would you like to read?" }}" aria-label="{{ cond $pt "Buscar artigos" "Search posts" }}" autocomplete="off">
-    <button aria-label="{{ cond $pt "Fechar busca" "Close search" }}">{{ partial "icon.html" "x" }}</button>
+<dialog id="search-dialog" aria-label="{{ cond $pt "Busca de artigos" "Search posts" }}">
+  <form action="https://duckduckgo.com/" method="get" target="_blank" rel="noopener noreferrer">
+    <div class="query">
+      {{ partial "icon.html" "search" }}
+      <input id="q" type="search" required maxlength="300" placeholder="{{ cond $pt "O que você quer ler?" "What would you like to read?" }}" aria-label="{{ cond $pt "Buscar artigos" "Search posts" }}" autocomplete="off">
+      <input type="hidden" name="q">
+      <button type="button" aria-label="{{ cond $pt "Fechar busca" "Close search" }}">{{ partial "icon.html" "x" }}</button>
+    </div>
+    <div class="search-actions">
+      <small>{{ cond $pt "Pesquisar em m7.blog.br com o DuckDuckGo" "Search m7.blog.br with DuckDuckGo" }}</small>
+      <button type="submit">{{ cond $pt "Buscar" "Search" }} ↗</button>
+    </div>
   </form>
-  <div id="matches"></div>
 </dialog>
+{{/* O workflow de CI valida os links e as tags usando apenas metadados. */}}
+{{ if eq (os.Getenv "CI") "true" }}
+  {{ $rows := slice }}
+  {{ range (partialCached "catalog.html" . site.Language.Lang).all }}
+    {{ $rows = $rows | append (dict "url" .RelPermalink "tags" (.Params.tags | default slice)) }}
+  {{ end }}
+  {{ $file := resources.FromString (printf "search-%s.json" site.Language.Lang) ($rows | jsonify) | fingerprint }}
+  {{ $file.Publish }}
+{{ end }}

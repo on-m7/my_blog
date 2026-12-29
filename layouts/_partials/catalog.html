@@ -1,4 +1,4 @@
-{{- /* Uma única seleção alimenta as listas, os tópicos e a busca. */ -}}
+{{- /* Uma única seleção alimenta as listas e os tópicos. */ -}}
 {{- $idx := index (site.Data.indices | default dict) site.Language.Lang -}}
 {{- $all := slice -}}{{- $top := slice -}}{{- $topics := slice -}}{{- $map := newScratch -}}
 {{- range $idx.recent -}}

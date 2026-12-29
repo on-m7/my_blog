@@ -1,18 +1,19 @@
 <!doctype html>
-<html lang="{{ if eq site.Language.Lang "pt" }}pt-BR{{ else }}en{{ end }}" data-p="1" data-m="dark">
+<html lang="{{ if eq site.Language.Lang "pt" }}pt-BR{{ else }}en{{ end }}" data-p="0" data-m="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>
     try {
       const html = document.documentElement
-      html.dataset.p = localStorage.getItem('ms_p') || '1'
-      html.dataset.m = localStorage.getItem('ms_m') || 'dark'
+      const p = localStorage.getItem('ms_p')
+      html.dataset.p = /^[0-7]$/.test(p) ? p : '0'
+      html.dataset.m = localStorage.getItem('ms_m') === 'light' ? 'light' : 'dark'
       html.dataset.layout = localStorage.getItem('ms_v') || 'list'
     } catch {}
   </script>
-  {{ $pageTitle := site.Title }}
-  {{ if not .IsHome }}{{ $pageTitle = printf "%s — m7" .Title }}{{ end }}
+  {{ $pageTitle := "m7.blog.br" }}
+  {{ if not .IsHome }}{{ $pageTitle = printf "%s – m7.blog.br" .Title }}{{ end }}
   {{ $description := or .Description (partial "words.html" (slice "Anotações de Mateus Sena sobre tecnologia, laboratórios e estudos pessoais." "Mateus Sena’s notes on technology, labs and personal studies.")) }}
   <title>{{ $pageTitle }}</title>
   <meta name="author" content="{{ site.Params.author }}">

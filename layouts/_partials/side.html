@@ -23,10 +23,5 @@
   {{ end }}
   <div class="divider"></div>
   <a class="other" href="https://github.com/on-m7" rel="noopener" target="_blank">{{ partial "icon.html" "github" }}GitHub</a>
-  {{ range .Translations }}
-    <a class="other" href="{{ .RelPermalink }}" hreflang="{{ .Language.Lang }}">{{ partial "icon.html" "lang" }}{{ .Language.LanguageName }}</a>
-  {{ else }}
-    {{ range site.Home.Translations }}<a class="other" href="{{ .RelPermalink }}" hreflang="{{ .Language.Lang }}">{{ partial "icon.html" "lang" }}Blog · {{ .Language.LanguageName }}</a>{{ end }}
-  {{ end }}
   {{ with site.Home.OutputFormats.Get "rss" }}<a class="other" href="{{ .RelPermalink }}">{{ partial "icon.html" "rss" }}RSS</a>{{ end }}
 </aside>

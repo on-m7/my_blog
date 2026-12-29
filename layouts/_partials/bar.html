@@ -11,12 +11,35 @@
     {{ end }}{{ end }}
   </nav>
   <button id="search" aria-label="{{ cond $pt "Buscar artigos" "Search posts" }}" aria-haspopup="dialog">{{ partial "icon.html" "search" }}<span>{{ cond $pt "Buscar artigos" "Search posts" }}</span><kbd>/</kbd></button>
-  <div id="pals" role="group" aria-label="{{ cond $pt "Paleta de cores" "Color palette" }}">
-    {{ $labels := cond $pt (slice "Grafite" "Azul ardósia" "Verde sálvia" "Areia") (slice "Graphite" "Slate blue" "Sage" "Sand") }}
-    {{ range $n, $label := $labels }}<button title="{{ $label }}" aria-label="{{ $label }}" data-pal="{{ $n }}"><i></i></button>{{ end }}
-  </div>
-  <div id="mode" role="group" aria-label="{{ cond $pt "Aparência" "Appearance" }}">
-    <button data-mode="light" aria-label="{{ cond $pt "Ativar modo claro" "Light mode" }}">{{ partial "icon.html" "sun" }}<span>{{ cond $pt "Claro" "Light" }}</span></button>
-    <button data-mode="dark" aria-label="{{ cond $pt "Ativar modo escuro" "Dark mode" }}">{{ partial "icon.html" "moon" }}<span>{{ cond $pt "Escuro" "Dark" }}</span></button>
+  <div class="settings">
+    <details class="picker" id="pals">
+      <summary aria-label="{{ cond $pt "Paleta de cores" "Color palette" }}"><i></i>{{ partial "icon.html" "down" }}</summary>
+      <div class="choices">
+        <div class="picker-label">{{ cond $pt "Paleta de cores" "Color palette" }}</div>
+        {{ $labels := cond $pt (slice "Grafite" "Azul-ardósia" "Verde-sálvia" "Areia" "Lavanda" "Terracota" "Bordô" "Azul-petróleo") (slice "Graphite" "Slate blue" "Sage" "Sand" "Lavender" "Terracotta" "Burgundy" "Teal") }}
+        {{ range $n, $label := $labels }}
+          <button data-pal="{{ $n }}"><i></i>{{ $label }}{{ partial "icon.html" "check" }}</button>
+        {{ end }}
+      </div>
+    </details>
+    <details class="picker" id="languages">
+      <summary aria-label="{{ cond $pt "Idioma, Português do Brasil" "Language, English" }}">{{ partial "icon.html" "lang" }}<b>{{ cond $pt "PT-BR" "EN" }}</b>{{ partial "icon.html" "down" }}</summary>
+      <div class="choices">
+        <div class="picker-label">{{ cond $pt "Idioma" "Language" }}</div>
+        {{ range site.Home.AllTranslations }}
+          {{ $target := .Language.Lang }}
+          {{ $current := eq $target site.Language.Lang }}
+          {{ $pages := where $.AllTranslations "Language.Lang" $target }}
+          {{ $dest := . }}
+          {{ if $pages }}{{ $dest = index $pages 0 }}{{ end }}
+          <a href="{{ $dest.RelPermalink }}" hreflang="{{ .Language.Locale }}" lang="{{ .Language.Locale }}" {{ if $current }}aria-current="page"{{ end }}>
+            <span>{{ if eq $target "pt" }}Português (Brasil){{ else }}English{{ end }}
+              {{ if not $pages }}<small lang="{{ site.Language.Lang }}">{{ cond $pt "Sem tradução · Ir ao início" "No translation · Go home" }}</small>{{ end }}
+            </span>{{ partial "icon.html" "check" }}
+          </a>
+        {{ end }}
+      </div>
+    </details>
+    <button id="mode" role="switch" aria-checked="true" aria-label="{{ cond $pt "Modo escuro" "Dark mode" }}"><span>{{ partial "icon.html" "sun" }}{{ partial "icon.html" "moon" }}</span></button>
   </div>
 </div></header>

@@ -1,4 +1,6 @@
+import os
 import json
+from unittest.mock import patch
 import tempfile
 import unittest
 from pathlib import Path
@@ -26,7 +28,8 @@ class BlogTests(unittest.TestCase):
         config = cls.root / "hugo.yaml"
         config.write_text(config.read_text().replace('disqusShortname: ""','disqusShortname: "test-only"'))
         cls.data = generate(cls.root, ROOT / "examples/views.json")
-        hugo("--quiet", root=cls.root)
+        with patch.dict(os.environ, {"CI": "false"}):
+            hugo("--quiet", root=cls.root)
         cls.out = cls.root / "public"
 
     def test_dates_and_visibility(self):
@@ -60,15 +63,16 @@ class BlogTests(unittest.TestCase):
     def test_article(self):
         page = (self.out/"posts/lab-cka/index.html").read_text()
         self.assertIn('youtube.com/embed/0RKpf3rK57I', page)
-        self.assertIn('test-only.disqus.com/embed.js', page)
+        self.assertNotIn('test-only.disqus.com/embed.js', page)
+        self.assertIn('data-preview="true"', page)
         self.assertIn('hextra-code-block', page)
-        self.assertIn('<title>Como montei meu laboratório de Kubernetes — m7</title>', page)
+        self.assertIn('<title>Como montei meu laboratório de Kubernetes – m7.blog.br</title>', page)
         self.assertIn('<meta name="author" content="Mateus Sena">', page)
         self.assertIn('<meta property="og:site_name" content="m7">', page)
 
     def test_brand_identity(self):
         home = (self.out/"index.html").read_text()
-        self.assertIn('<title>m7 — Mateus Sena</title>', home)
+        self.assertIn('<title>m7.blog.br</title>', home)
         self.assertIn('href="/favicon.svg"', home)
         self.assertTrue((self.out/"favicon.svg").is_file())
         rss = ElementTree.parse(self.out/"index.xml")
@@ -80,11 +84,11 @@ class BlogTests(unittest.TestCase):
         html = (self.out/"index.html").read_text()
         for item in ('id="side"', 'class="primary"', 'id="pals"', 'id="mode"',
                      'id="search"', 'data-layout="grid"', 'class="sliderControls"',
-                     'class="art"', 'class="meta"', 'id="matches"', 'class="tags"',
+                     'class="art"', 'class="meta"', 'id="search-dialog"', 'class="tags"',
                      'eBPF<small>1', 'Kubernetes<small>2', 'Linux<small>2',
                      'Da criação das máquinas virtuais ao primeiro Pod'):
             self.assertIn(item, html)
-        self.assertEqual(html.count('data-pal="'), 4)
+        self.assertEqual(html.count('data-pal="'), 8)
         self.assertNotIn('/posts/lab-cka/',html.split('id="items"')[1])
         self.assertIn('circle r="39"', html)
         self.assertNotIn('hextra-nav-container',html)
@@ -98,12 +102,51 @@ class BlogTests(unittest.TestCase):
             self.assertEqual(len(rss.findall('channel/item')),count,section)
 
     def test_search(self):
-        for lang, n in [('pt',8), ('en',7)]:
-            data = json.loads(next(self.out.glob(f"search-{lang}.*.json")).read_text())
-            self.assertEqual(len(data),n)
-            self.assertTrue(all((self.out / row["url"].strip("/") / "index.html").exists()
-                                for row in data))
-            self.assertTrue(all(row['url'].startswith('/en/') == (lang=='en') for row in data))
+        for lang in ("", "en"):
+            home = (self.out/lang/"index.html").read_text()
+            self.assertIn('action="https://duckduckgo.com/"', home)
+            self.assertNotIn('data-index=', home)
+        self.assertFalse(list(self.out.glob("search-*.json")))
+        self.assertIn("site:m7.blog.br ", next((self.out/"js").glob("blog.*.js")).read_text())
+
+    def test_settings(self):
+        home = (self.out/"sobre/index.html").read_text()
+        self.assertIn("<title>Sobre – m7.blog.br</title>", home)
+        self.assertIn('role="switch"', home)
+        self.assertIn('id="languages"', home)
+        self.assertIn('href="/en/sobre/" hreflang="en-US"', home)
+        cvt = (self.out/"off-topic/cvt/index.html").read_text()
+        self.assertIn('href="/en/" hreflang="en-US"', cvt)
+        self.assertIn('Sem tradução', cvt)
+
+    def test_comment_providers(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            demo_site(root)
+            (root/"data/demo.json").unlink()
+            config = root/"hugo.yaml"
+            initial = config.read_text()
+            generate(root)
+            post = root/"public/posts/ebpf/index.html"
+            def render(settings):
+                config.write_text(settings)
+                hugo("--quiet", "--baseURL", "https://m7.blog.br/", root=root)
+                return post.read_text()
+            self.assertNotIn('id="comments"', render(initial))
+            disqus = render(initial.replace('disqusShortname: ""','disqusShortname: "test-only"'))
+            self.assertIn('https://test-only.disqus.com/embed.js', disqus)
+            self.assertIn('data-identifier="/posts/ebpf/"', disqus)
+            self.assertNotIn('data-repo=', disqus)
+            settings = initial.replace('commentProvider: disqus', 'commentProvider: giscus')
+            self.assertNotIn('id="comments"', render(settings))
+            settings = settings.replace('repoID: ""','repoID: sample').replace('categoryID: ""','categoryID: test')
+            giscus = render(settings)
+            self.assertIn('data-repo-id="sample"', giscus)
+            self.assertIn('data-category-id="test"', giscus)
+            self.assertNotIn('data-disqus=', giscus)
+            md = root/"content/posts/ebpf/index.md"
+            md.write_text(md.read_text().replace("---", "---\ncomments: false", 1))
+            self.assertNotIn('id="comments"', render(settings))
 
     def test_empty_blog_layout(self):
         with tempfile.TemporaryDirectory() as work:

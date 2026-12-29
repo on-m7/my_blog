@@ -1,12 +1,30 @@
-{{ if and hugo.IsProduction (ne .Params.comments false) (not .Draft) }}
-{{ with site.Params.disqusShortname }}
-  {{ if not (findRE "^[a-zA-Z0-9-]+$" .) }}{{ errorf "disqusShortname inválido" }}{{ end }}
-  <div id="disqus_thread"></div>
-  <script>
-    var disqus_config=function(){this.page.url={{ $.Permalink }};this.page.identifier={{ $.RelPermalink }}}
-    const embed=document.createElement('script')
-    embed.src={{ printf "https://%s.disqus.com/embed.js" . }}
-    document.body.appendChild(embed)
-  </script>
-{{ end }}
-{{ end }}
+{{- if and (ne .Params.comments false) (not .Draft) -}}
+  {{- $pt := eq site.Language.Lang "pt" -}}
+  {{- $provider := site.Params.commentProvider | default "disqus" -}}
+  {{- $g := site.Params.giscus -}}
+  {{- $short := site.Params.disqusShortname -}}
+  {{- $preview := or hugo.IsServer site.Data.demo (not hugo.IsProduction) (ne (urls.Parse site.BaseURL).Host "m7.blog.br") -}}
+  {{- $ready := false -}}
+  {{- if eq $provider "disqus" -}}
+    {{- if and $short (not (findRE "^[a-zA-Z0-9-]+$" $short)) }}{{ errorf "disqusShortname inválido" }}{{ end -}}
+    {{- $ready = ne ($short | default "") "" -}}
+  {{- else if eq $provider "giscus" -}}
+    {{- if and $g.repo $g.repoID $g.category $g.categoryID }}{{ $ready = true }}{{ end -}}
+  {{- else if ne $provider "none" -}}
+    {{- errorf "commentProvider inválido: %s" $provider -}}
+  {{- end -}}
+  {{- if and (ne $provider "none") (or $ready $preview) -}}
+    <section id="comments" class="comments" aria-labelledby="comments-heading"
+      {{ if $preview }}data-preview="true"
+      {{ else if eq $provider "disqus" }}data-disqus="https://{{ $short }}.disqus.com/embed.js" data-url="{{ .Permalink }}" data-identifier="{{ .RelPermalink }}"
+      {{ else }}data-repo="{{ $g.repo }}" data-repo-id="{{ $g.repoID }}" data-category="{{ $g.category }}" data-category-id="{{ $g.categoryID }}"
+      {{ end }}>
+      <h2 id="comments-heading">{{ cond $pt "Comentários" "Comments" }}</h2>
+      <button type="button" aria-expanded="false" aria-controls="discussion">{{ partial "icon.html" (cond (eq $provider "giscus") "github" "chat") }}{{ cond $pt "Ver comentários" "View comments" }}</button>
+      <p class="hint">{{ if eq $provider "giscus" }}{{ cond $pt "Para comentar via Giscus, entre com o GitHub." "Sign in with GitHub to comment with Giscus." }}{{ else }}{{ cond $pt "O Disqus será carregado ao abrir os comentários." "Disqus loads when you open the comments." }}{{ end }}</p>
+      <div id="discussion" hidden aria-live="polite">
+        {{ if $preview }}{{ cond $pt "Prévia local. O envio de comentários está desativado." "Local preview. Posting comments is disabled." }}{{ end }}
+      </div>
+    </section>
+  {{- end -}}
+{{- end -}}

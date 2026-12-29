@@ -14,23 +14,62 @@
     timer = setTimeout(() => box.classList.remove('show'), 1550)
   }
 
+  const pickers = all('.picker')
+  function closeMenus(except) {
+    pickers.forEach(el => { if (el !== except) el.open = false })
+  }
+  pickers.forEach(el => {
+    el.addEventListener('toggle', () => {
+      if (el.open) {
+        closeMenus(el)
+        drawer(false)
+      }
+    })
+    el.onkeydown = event => {
+      if (event.key === 'Escape' && el.open) {
+        el.open = false
+        el.querySelector('summary').focus()
+      }
+      if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return
+      event.preventDefault()
+      el.open = true
+      const items = [...el.querySelectorAll('button, a')]
+      const idx = items.indexOf(document.activeElement)
+      const next = event.key === 'ArrowDown' ? idx + 1 : (idx < 0 ? -1 : idx - 1)
+      items[(next + items.length) % items.length].focus()
+    }
+  })
+  for (const type of ['click', 'focusin']) {
+    document.addEventListener(type, event => closeMenus(event.target.closest('.picker')))
+  }
   function theme(palette, mode) {
     html.dataset.p = palette
     html.dataset.m = mode
     html.classList.toggle('dark', mode === 'dark')
     save('p', palette)
     save('m', mode)
-    all('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode))
-    all('[data-pal]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pal === palette))
+    $('#mode').setAttribute('aria-checked', mode === 'dark')
+    all('[data-pal]').forEach(b => {
+      const active = b.dataset.pal === palette
+      b.setAttribute('aria-pressed', active)
+      if (active) {
+        const label = (pt ? 'Paleta de cores, ' : 'Color palette, ') + b.textContent.trim()
+        $('#pals summary').setAttribute('aria-label', label)
+        $('#pals summary').title = label
+      }
+    })
+    $('.giscus-frame')?.contentWindow?.postMessage(
+      {giscus:{setConfig:{theme:mode}}}, 'https://giscus.app')
   }
   all('[data-pal]').forEach(b => b.onclick = () => {
     theme(b.dataset.pal, html.dataset.m)
-    toast(b.title)
+    closeMenus()
+    $('#pals summary').focus()
   })
-  all('[data-mode]').forEach(b => b.onclick = () => theme(html.dataset.p, b.dataset.mode))
+  $('#mode').onclick = () => theme(html.dataset.p, html.dataset.m === 'dark' ? 'light' : 'dark')
   const query = new URLSearchParams(location.search)
-  const color = ['grafite','azul','salvia','areia'].indexOf(query.get('paleta'))
-  const mode = {claro:'light', escuro:'dark'}[query.get('modo')]
+  const color = ['grafite','azul','salvia','areia','lavanda','terracota','bordo','petroleo'].indexOf(query.get('paleta'))
+  const mode = new Map([['claro','light'], ['escuro','dark']]).get(query.get('modo'))
   theme(color === -1 ? html.dataset.p : String(color), mode || html.dataset.m)
   if (query.has('paleta') || query.has('modo')) {
     query.delete('paleta')
@@ -106,51 +145,24 @@
     }, true)
   }
 
-  const modal = $('dialog'), q = $('#q'), matches = $('#matches')
-  const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-  let posts = null
-  function results() {
-    if (!posts) return
-    const words = norm(q.value.trim()).split(/\s+/)
-    matches.replaceChildren()
-    for (const post of posts) {
-      if (!words.every(w => post.search.includes(w))) continue
-      const a = document.createElement('a')
-      a.href = post.url
-      a.textContent = post.title
-      const tags = document.createElement('small')
-      tags.textContent = post.tags.join(' · ')
-      a.append(tags)
-      matches.append(a)
-    }
-    if (!matches.children.length) message(pt ? 'Nenhum artigo encontrado.' : 'No posts found.')
-  }
-  function message(text) {
-    const p = document.createElement('p')
-    p.textContent = text
-    matches.replaceChildren(p)
-  }
-  $('#search').onclick = async () => {
+  const modal = $('#search-dialog'), q = $('#q')
+  $('#search').onclick = () => {
     drawer(false)
-    q.value = ''
+    closeMenus()
     modal.showModal()
     q.focus()
-    if (!posts) {
-      message(pt ? 'Carregando…' : 'Loading…')
-      try {
-        const r = await fetch(modal.dataset.index)
-        if (!r.ok) throw new Error()
-        posts = (await r.json()).map(p => ({...p, search:norm([p.title,p.description,p.body,...p.tags].join(' '))}))
-      } catch {
-        message(pt ? 'Falha ao carregar a busca. Tente novamente.' : 'Search failed to load. Try again.')
-        return
-      }
-    }
-    results()
+    q.select()
   }
-  q.oninput = results
-  q.onkeydown = e => {
-    if (e.key === 'Enter') { e.preventDefault(); $('#matches a')?.click() }
+  modal.querySelector('[type=button]').onclick = () => modal.close()
+  modal.querySelector('form').onsubmit = event => {
+    const text = q.value.trim()
+    if (!text) {
+      event.preventDefault()
+      q.focus()
+      return
+    }
+    modal.querySelector('[name=q]').value = 'site:m7.blog.br ' + text
+    modal.close()
   }
   modal.onclick = e => {
     const b = modal.getBoundingClientRect()
@@ -162,6 +174,54 @@
         e.target.matches('input, textarea, select')) return
     if (e.key === '/') { e.preventDefault(); $('#search').click() }
   })
+  const comments = $('#comments')
+  if (comments) {
+    const cfg = comments.dataset
+    const btn = comments.querySelector('button')
+    const thread = $('#discussion')
+    const initial = btn.innerHTML
+    let loaded = false
+    btn.onclick = () => {
+      thread.hidden = !thread.hidden
+      btn.setAttribute('aria-expanded', !thread.hidden)
+      if (thread.hidden) {
+        btn.innerHTML = initial
+        return
+      }
+      btn.textContent = pt ? 'Ocultar comentários' : 'Hide comments'
+      if (loaded || cfg.preview) return
+      loaded = true
+      thread.replaceChildren()
+      const mount = document.createElement('div')
+      const embed = document.createElement('script')
+      embed.async = true
+      if (cfg.disqus) {
+        mount.id = 'disqus_thread'
+        window.disqus_config = function () {
+          this.page.url = cfg.url
+          this.page.identifier = cfg.identifier
+          this.language = pt ? 'pt_BR' : 'en'
+        }
+        embed.src = cfg.disqus
+      } else {
+        mount.className = 'giscus'
+        embed.src = 'https://giscus.app/client.js'
+        embed.crossOrigin = 'anonymous'
+        Object.assign(embed.dataset, {
+          repo:cfg.repo, repoId:cfg.repoId, category:cfg.category, categoryId:cfg.categoryId,
+          mapping:'pathname', strict:'1', reactionsEnabled:'1', inputPosition:'top',
+          theme:html.dataset.m, lang:pt ? 'pt' : 'en'
+        })
+      }
+      embed.onerror = () => {
+        loaded = false
+        thread.textContent = pt ? 'Não foi possível carregar. Feche e tente de novo.' : 'Failed to load. Close and try again.'
+      }
+      thread.append(mount, embed)
+    }
+    if (cfg.repo && query.has('giscus')) btn.click()
+  }
+
   all('[data-copy]').forEach(b => b.onclick = async () => {
     const code = b.closest('.code').querySelector('pre code, pre')
     if (!code) return
