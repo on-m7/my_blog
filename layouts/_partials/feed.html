@@ -17,7 +17,7 @@
         <div class="ftext">
           <div class="label">{{ partial "icon.html" "user" }}{{ cond $pt "Sobre o blog" "About the blog" }}</div>
           <h1>{{ cond $pt "Quem sou eu?" "Who am I?" }}</h1>
-          <p>{{ .Plain | truncate 165 }}</p>
+          <p>{{ (or .Description .Plain) | truncate 165 }}</p>
           <span class="back">{{ cond $pt "Sobre mim" "About me" }} →</span>
         </div>
         {{ partial "stack.html" (dict "number" 0 "symbol" "lab-cka") }}
