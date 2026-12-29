@@ -1,7 +1,7 @@
 {{- $pt := eq site.Language.Lang "pt" -}}
 {{- $active := "/" -}}
-{{- if or (eq .Section "arquivo") (eq .Section "off-topic") }}{{ $active = printf "/%s/" .Section }}{{ end -}}
-{{- if eq .Path "/sobre" }}{{ $active = "/sobre/" }}{{ end -}}
+{{- if or (eq .Section "archive") (eq .Section "off-topic") }}{{ $active = printf "/%s/" .Section }}{{ end -}}
+{{- if eq .Path "/about" }}{{ $active = "/about/" }}{{ end -}}
 <header><div class="shell bar">
   <button class="mob" id="menu" aria-label="{{ cond $pt "Abrir menu" "Open menu" }}" aria-controls="side" aria-expanded="false">{{ partial "icon.html" "menu" }}{{ partial "icon.html" "x" }}</button>
   <a class="brand" href="{{ site.Home.RelPermalink }}"><svg viewBox="0 0 35 30" width="33" fill="none" stroke="var(--a)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.8" aria-hidden="true"><path d="m4 5 10 10L4 25m13-1h13"/></svg>m7</a>

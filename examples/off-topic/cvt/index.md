@@ -3,7 +3,7 @@ title: "Por que o giro do motor parece parado no CVT?"
 description: "Uma dúvida que surgiu dirigindo um Fluence e o que descobri sobre a relação de transmissão."
 date: 2026-11-20T17:30:00-03:00
 formato: off
-tags: ["Carros"]
+tags: ["Cars"]
 arte: cvt
 ---
 

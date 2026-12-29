@@ -135,13 +135,13 @@ def demo_site(dest):
     (dest / "data").mkdir(exist_ok=True)
     (dest / "data/demo.json").write_text('{"active": true}', encoding="utf-8")
     # Só os arquivos de navegação entram na cópia de demonstração.
-    for name in ("", "arquivo", "laboratorios", "notas", *SECTIONS):
+    for name in ("", "archive", "labs", "notes", *SECTIONS):
         section = dest / "content" / name
         section.mkdir(parents=True, exist_ok=True)
         for page in (ROOT / "content" / name).glob("*.md"):
-            if page.name.startswith(("_index.", "sobre.")):
+            if page.name.startswith(("_index.", "about.")):
                 shutil.copy2(page, section)
-    for folder in SECTIONS:
+    for folder in (*SECTIONS, "tags"):
         shutil.copytree(ROOT / "examples" / folder, dest / "content" / folder, dirs_exist_ok=True)
 
 

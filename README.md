@@ -39,3 +39,13 @@ Em `hugo.yaml`, selecione um valor de `params.commentProvider`.
 - `none` desliga a seção. Para desativá-la em um único artigo, defina `comments: false` no front matter.
 
 Sem os identificadores, a seção fica oculta no site público. A demonstração e o servidor local mostram apenas a interface, sem carregar serviços externos de comentários. No domínio principal, o provedor configurado carrega quando o leitor abre a seção ou retorna da autenticação do Giscus.
+
+## Descoberta de páginas
+
+O Hugo copia `static/robots.txt`, `static/BingSiteAuth.xml` e a chave pública do IndexNow para a raiz do site. Mantenha o XML de verificação enquanto usar o Bing Webmaster Tools.
+
+O plugin local da Netlify usa apenas módulos nativos do Node.js. Em produção na `main`, ele compara o conteúdo principal das páginas dos dois sitemaps com o último inventário público em `/indexnow.json`. O primeiro envio inclui as páginas publicadas. Os seguintes incluem as URLs adicionadas, editadas ou removidas. Alterações apenas na navegação não geram novos avisos.
+
+O envio ocorre em `onSuccess` após verificar a versão e a chave em `m7.blog.br`. Uma falha no serviço não bloqueia o site. Confira as linhas `[IndexNow]` no log do deploy. HTTP 200 indica recebimento e 202 indica validação pendente. Se um envio falhar, verifique o motivo e reenvie as URLs afetadas pelo Bing Webmaster Tools. A lista `routes` é substituída a cada publicação.
+
+Execute `node --test tests/indexnow.test.js` com Node.js 20 ou superior para simular os avisos sem fazer requisições externas.

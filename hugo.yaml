@@ -35,9 +35,9 @@ languages:
     menus:
       main:
         - {name: Blog, pageRef: /, weight: 1}
-        - {name: Arquivo, pageRef: /arquivo/, weight: 2}
+        - {name: Arquivo, pageRef: /archive/, weight: 2}
         - {name: Off-topic, pageRef: /off-topic/, weight: 3}
-        - {name: Sobre, pageRef: /sobre/, weight: 4}
+        - {name: Sobre, pageRef: /about/, weight: 4}
         - {name: Buscar, params: {type: search}, weight: 5}
         - {name: Idioma, params: {type: language-switch}, weight: 6}
         - {name: Tema, params: {type: theme-toggle}, weight: 7}
@@ -48,9 +48,9 @@ languages:
     menus:
       main:
         - {name: Blog, pageRef: /, weight: 1}
-        - {name: Archive, pageRef: /arquivo/, weight: 2}
+        - {name: Archive, pageRef: /archive/, weight: 2}
         - {name: Off-topic, pageRef: /off-topic/, weight: 3}
-        - {name: About, pageRef: /sobre/, weight: 4}
+        - {name: About, pageRef: /about/, weight: 4}
         - {name: Search, params: {type: search}, weight: 5}
         - {name: Language, params: {type: language-switch}, weight: 6}
         - {name: Theme, params: {type: theme-toggle}, weight: 7}

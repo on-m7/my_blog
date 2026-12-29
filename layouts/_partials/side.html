@@ -4,11 +4,11 @@
   <div class="label">{{ cond $pt "Explorar" "Explore" }}</div>
   {{ $items := slice
     (slice "/" (cond $pt "Todos os artigos" "All posts") "doc")
-    (slice "/laboratorios" (cond $pt "Laboratórios" "Labs") "lab")
-    (slice "/notas" (cond $pt "Notas rápidas" "Quick notes") "note")
+    (slice "/labs" (cond $pt "Laboratórios" "Labs") "lab")
+    (slice "/notes" (cond $pt "Notas rápidas" "Quick notes") "note")
     (slice "/off-topic" "Off-topic" "cup")
-    (slice "/arquivo" (cond $pt "Arquivo" "Archive") "archive")
-    (slice "/sobre" (cond $pt "Sobre" "About") "user") }}
+    (slice "/archive" (cond $pt "Arquivo" "Archive") "archive")
+    (slice "/about" (cond $pt "Sobre" "About") "user") }}
   {{ range $n, $row := $items }}
     {{ $page := site.GetPage (index $row 0) }}
     {{ $active := eq $page.RelPermalink $.RelPermalink }}
@@ -23,5 +23,8 @@
   {{ end }}
   <div class="divider"></div>
   <a class="other" href="https://github.com/on-m7" rel="noopener" target="_blank">{{ partial "icon.html" "github" }}GitHub</a>
-  {{ with site.Home.OutputFormats.Get "rss" }}<a class="other" href="{{ .RelPermalink }}">{{ partial "icon.html" "rss" }}RSS</a>{{ end }}
+  <a class="other" href="https://www.linkedin.com/in/mateus-sena-almeida/" rel="noopener" target="_blank">{{ partial "icon.html" "linkedin" }}LinkedIn</a>
+  <a class="other" href="https://www.instagram.com/mateus55sena/" rel="noopener" target="_blank">{{ partial "icon.html" "instagram" }}Instagram</a>
+  <a class="other" href="https://x.com/on_ms7" rel="noopener" target="_blank">{{ partial "icon.html" "x-social" }}X</a>
+  {{ with site.Home.OutputFormats.Get "rss" }}<a class="other" href="{{ .RelPermalink }}" title="{{ cond $pt "Acompanhar novos artigos por RSS" "Follow new posts via RSS" }}">{{ partial "icon.html" "rss" }}RSS</a>{{ end }}
 </aside>

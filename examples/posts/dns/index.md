@@ -3,7 +3,7 @@ title: "Como um Pod encontra outro serviço pelo nome?"
 description: "Uma investigação do DNS no Kubernetes com dois namespaces, um Service e algumas consultas."
 date: 2026-12-15T17:30:00-03:00
 formato: lab
-tags: ["Kubernetes", "Redes"]
+tags: ["Kubernetes", "Networking"]
 arte: dns
 ---
 

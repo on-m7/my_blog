@@ -35,19 +35,19 @@ class BlogTests(unittest.TestCase):
     def test_dates_and_visibility(self):
         self.assertEqual(self.data["pt"]["recent"], ["/posts/lab-cka", "/posts/ebpf",
                                                      "/posts/dns", "/posts/sort", "/posts/rabbitmq",
-                                                     "/posts/git", "/off-topic/cvt", "/off-topic/escrever"])
+                                                     "/posts/git", "/off-topic/cvt", "/off-topic/writing"])
         self.assertEqual([g["month"] for g in self.data["pt"]["archive"]], ["2026-12","2026-11"])
         for name in ("draft", "later", "expired"):
             self.assertFalse((self.out / "posts" / name / "index.html").exists())
 
     def test_languages(self):
-        self.assertEqual(self.data["en"]["off"], ["/off-topic/escrever"])
-        self.assertEqual(self.data["pt"]["off"], ["/off-topic/cvt", "/off-topic/escrever"])
+        self.assertEqual(self.data["en"]["off"], ["/off-topic/writing"])
+        self.assertEqual(self.data["pt"]["off"], ["/off-topic/cvt", "/off-topic/writing"])
         text = (self.out/"en/index.html").read_text()
         self.assertIn('href="/en/posts/ebpf/"', text)
         self.assertNotIn("Fluence",text)
         self.assertNotIn("/off-topic/cvt/",text)
-        self.assertIn("Novembro 2026", (self.out/"arquivo/index.html").read_text())
+        self.assertIn("Novembro 2026", (self.out/"archive/index.html").read_text())
 
     def test_carousel(self):
         self.assertEqual(self.data["pt"]["top"], ["/posts/lab-cka", "/posts/ebpf", "/posts/dns"])
@@ -94,8 +94,8 @@ class BlogTests(unittest.TestCase):
         self.assertNotIn('hextra-nav-container',html)
 
     def test_filters(self):
-        for section, count in {'notas':2, 'laboratorios':3, 'off-topic':2,
-                               'tags/linux':2, 'tags/ebpf':1, 'en/notas':2}.items():
+        for section, count in {'notes':2, 'labs':3, 'off-topic':2,
+                               'tags/linux':2, 'tags/ebpf':1, 'en/notes':2}.items():
             html = (self.out/section/'index.html').read_text()
             self.assertEqual(html.count('class="post"'),count,section)
             rss = ElementTree.parse(self.out/section/'index.xml')
@@ -110,14 +110,44 @@ class BlogTests(unittest.TestCase):
         self.assertIn("site:m7.blog.br ", next((self.out/"js").glob("blog.*.js")).read_text())
 
     def test_settings(self):
-        home = (self.out/"sobre/index.html").read_text()
+        home = (self.out/"about/index.html").read_text()
         self.assertIn("<title>Sobre – m7.blog.br</title>", home)
         self.assertIn('role="switch"', home)
         self.assertIn('id="languages"', home)
-        self.assertIn('href="/en/sobre/" hreflang="en-US"', home)
+        self.assertIn('href="/en/about/" hreflang="en-US"', home)
         cvt = (self.out/"off-topic/cvt/index.html").read_text()
         self.assertIn('href="/en/" hreflang="en-US"', cvt)
         self.assertIn('Sem tradução', cvt)
+
+    def test_english_paths(self):
+        for language, prefix in (("pt", ""), ("en", "en/")):
+            sitemap = ElementTree.parse(self.out / language / "sitemap.xml")
+            urls = {loc.text for loc in sitemap.findall(".//{*}loc")}
+            home = (self.out / prefix / "index.html").read_text()
+            self.assertIn('href="https://www.linkedin.com/in/mateus-sena-almeida/"', home)
+            for path in ("about", "labs", "archive", "notes", "off-topic/writing",
+                         "tags/networking", "tags/study"):
+                url = f"/{prefix}{path}/"
+                self.assertIn("https://m7.blog.br" + url, urls)
+                self.assertTrue((self.out / prefix / path / "index.html").is_file())
+                if path in ("about", "labs", "archive", "notes"):
+                    self.assertIn(f'href="{url}"', home)
+            for old in ("sobre", "laboratorios", "arquivo", "notas"):
+                self.assertFalse((self.out / prefix / old / "index.html").exists())
+        self.assertIn("Redes<small>", (self.out / "index.html").read_text())
+
+    def test_path_redirects(self):
+        rules = {src: (dst, code) for src, dst, code in
+                 (line.split() for line in (ROOT / "static/_redirects").read_text().splitlines()
+                  if line.strip() and not line.startswith("#"))}
+        for prefix in ("/", "/en/"):
+            for old, new in [("sobre", "about"), ("arquivo", "archive"),
+                             ("laboratorios", "labs"), ("notas", "notes")]:
+                for suffix in (["/"] if old == "sobre" else ["/", "/index.xml"]):
+                    target = prefix + new + suffix
+                    self.assertEqual(rules[prefix + old + suffix], (target, "301"))
+                    dest = target.lstrip("/") + ("index.html" if suffix == "/" else "")
+                    self.assertTrue((self.out / dest).is_file())
 
     def test_comment_providers(self):
         with tempfile.TemporaryDirectory() as work:

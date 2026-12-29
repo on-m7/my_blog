@@ -3,7 +3,7 @@ title: "Por que comecei a escrever o que estudo"
 description: "Sobre voltar às próprias anotações e descobrir o que ainda falta entender."
 date: 2026-11-10T17:30:00-03:00
 formato: off
-tags: ["Estudos"]
+tags: ["Study"]
 arte: escrever
 ---
 

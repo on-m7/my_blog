@@ -7,3 +7,6 @@
 
 [context.production]
   command = "HUGO_BASEURL=https://m7.blog.br/ bash iniciar.sh build"
+
+[[plugins]]
+  package = "./plugins/netlify-plugin-indexnow"

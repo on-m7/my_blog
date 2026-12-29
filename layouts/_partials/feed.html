@@ -12,7 +12,7 @@
       {{ $rows = slice }}
     {{ end }}
   {{ else }}
-    {{ with site.GetPage "/sobre" }}
+    {{ with site.GetPage "/about" }}
       <a class="feature intro" href="{{ .RelPermalink }}">
         <div class="ftext">
           <div class="label">{{ partial "icon.html" "user" }}{{ cond $pt "Sobre o blog" "About the blog" }}</div>
@@ -24,7 +24,7 @@
       </a>
     {{ end }}
   {{ end }}
-{{ else if eq .Section "arquivo" }}
+{{ else if eq .Section "archive" }}
   {{ range $catalog.archive }}
     <div class="row"><h2>{{ time.Format "January 2006" (printf "%s-01T12:00:00-03:00" .month) | strings.FirstUpper }}</h2></div>
     {{ range .pages }}{{ with site.GetPage . }}
@@ -34,9 +34,9 @@
     {{ partial "rows.html" (dict "title" $title "pages" (slice)) }}
   {{ end }}
 {{ else if .IsSection }}
-  {{ if eq .Section "laboratorios" }}
+  {{ if eq .Section "labs" }}
     {{ $rows = where $rows "Params.formato" "lab" }}
-  {{ else if eq .Section "notas" }}
+  {{ else if eq .Section "notes" }}
     {{ $rows = where $rows "Params.formato" "note" }}
   {{ else }}
     {{ $rows = where $rows "Section" .Section }}
@@ -49,6 +49,6 @@
   {{ $title = printf "#%s" .LinkTitle }}
   {{ range $catalog.topics }}{{ if eq .page.RelPermalink $term }}{{ $title = printf "#%s" .name }}{{ end }}{{ end }}
 {{ end }}
-{{ if and (ne .Section "arquivo") (not (and .IsHome (eq (len $catalog.all) 1))) }}
+{{ if and (ne .Section "archive") (not (and .IsHome (eq (len $catalog.all) 1))) }}
   {{ partial "rows.html" (dict "title" $title "pages" $rows) }}
 {{ end }}

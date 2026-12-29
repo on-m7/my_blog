@@ -1,7 +1,7 @@
 {{ define "main" }}
 <div class="about">
-  <div class="label">{{ if eq .Path "/sobre" }}{{ partial "words.html" (slice "Sobre o blog" "About the blog") }}{{ else }}{{ site.Title }}{{ end }}</div>
-  <h1>{{ if eq .Path "/sobre" }}{{ partial "words.html" (slice "Quem sou eu?" "Who am I?") }}{{ else }}{{ .Title }}{{ end }}</h1>
+  <div class="label">{{ if eq .Path "/about" }}{{ partial "words.html" (slice "Sobre o blog" "About the blog") }}{{ else }}{{ site.Title }}{{ end }}</div>
+  <h1>{{ if eq .Path "/about" }}{{ partial "words.html" (slice "Quem sou eu?" "Who am I?") }}{{ else }}{{ .Title }}{{ end }}</h1>
   <div class="prose">{{ .Content }}</div>
   <p><a class="back" href="{{ site.Home.RelPermalink }}">{{ partial "words.html" (slice "Ver todos os artigos" "All posts") }}</a></p>
 </div>

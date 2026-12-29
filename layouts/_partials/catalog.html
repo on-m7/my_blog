@@ -8,7 +8,9 @@
     {{- range $i, $tag := .GetTerms "tags" -}}
       {{- $ref := .RelPermalink -}}
       {{- if not ($map.Get $ref) -}}{{- $topics = $topics | append . -}}
-        {{- $map.Set (printf "name-%s" $ref) (index $labels $i) -}}{{- end -}}
+        {{- $name := index $labels $i -}}
+        {{- if .File }}{{ $name = .LinkTitle }}{{ end -}}
+        {{- $map.Set (printf "name-%s" $ref) $name -}}{{- end -}}
       {{- $map.Add $ref 1 -}}
     {{- end -}}
   {{- end -}}

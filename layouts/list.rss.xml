@@ -1,9 +1,9 @@
 {{ $pages := .RegularPages }}
-{{ if or .IsHome (eq .Section "arquivo") }}
+{{ if or .IsHome (eq .Section "archive") }}
   {{ $pages = where site.RegularPages "Section" "in" (slice "posts" "off-topic") }}
-{{ else if eq .Section "laboratorios" }}
+{{ else if eq .Section "labs" }}
   {{ $pages = where site.RegularPages "Params.formato" "lab" }}
-{{ else if eq .Section "notas" }}
+{{ else if eq .Section "notes" }}
   {{ $pages = where site.RegularPages "Params.formato" "note" }}
 {{ end }}
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
