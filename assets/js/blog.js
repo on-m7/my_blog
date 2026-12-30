@@ -42,6 +42,7 @@
   for (const type of ['click', 'focusin']) {
     document.addEventListener(type, event => closeMenus(event.target.closest('.picker')))
   }
+  const palettes = all('#pals [data-pal]')
   function theme(palette, mode) {
     html.dataset.p = palette
     html.dataset.m = mode
@@ -49,7 +50,7 @@
     save('p', palette)
     save('m', mode)
     $('#mode').setAttribute('aria-checked', mode === 'dark')
-    all('[data-pal]').forEach(b => {
+    palettes.forEach(b => {
       const active = b.dataset.pal === palette
       b.setAttribute('aria-pressed', active)
       if (active) {
@@ -61,16 +62,16 @@
     $('.giscus-frame')?.contentWindow?.postMessage(
       {giscus:{setConfig:{theme:mode}}}, 'https://giscus.app')
   }
-  all('[data-pal]').forEach(b => b.onclick = () => {
+  palettes.forEach(b => b.onclick = () => {
     theme(b.dataset.pal, html.dataset.m)
     closeMenus()
     $('#pals summary').focus()
   })
   $('#mode').onclick = () => theme(html.dataset.p, html.dataset.m === 'dark' ? 'light' : 'dark')
   const query = new URLSearchParams(location.search)
-  const color = ['grafite','azul','salvia','areia','lavanda','terracota','bordo','petroleo'].indexOf(query.get('paleta'))
+  const color = palettes.find(b => b.dataset.slug === query.get('paleta'))
   const mode = new Map([['claro','light'], ['escuro','dark']]).get(query.get('modo'))
-  theme(color === -1 ? html.dataset.p : String(color), mode || html.dataset.m)
+  theme(color?.dataset.pal ?? html.dataset.p, mode || html.dataset.m)
   if (query.has('paleta') || query.has('modo')) {
     query.delete('paleta')
     query.delete('modo')
@@ -174,7 +175,7 @@
         e.target.matches('input, textarea, select')) return
     if (e.key === '/') { e.preventDefault(); $('#search').click() }
   })
-  const comments = $('#comments')
+  const comments = $('section#comments')
   if (comments) {
     const cfg = comments.dataset
     const btn = comments.querySelector('button')

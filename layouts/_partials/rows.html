@@ -12,6 +12,7 @@
     <a href="{{ .RelPermalink }}"><h3>{{ .Title }}</h3><time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "date.html" . }}</time></a>
     <p>{{ partial "description.html" . }}</p>
     {{ partial "labels.html" . }}
+    {{ partial "components/comment-count.html" . }}
   </div>
 {{ else }}
   <p class="empty">{{ cond $pt "Nenhum artigo publicado ainda." "No posts yet." }}</p>

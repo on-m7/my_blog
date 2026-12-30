@@ -9,6 +9,7 @@
           <h1>{{ $p.Title }}</h1>
           <p>{{ partial "description.html" $p }}</p>
           {{ partial "meta.html" $p }}
+          {{ partial "components/comment-count.html" $p }}
         </div>
         {{ partial "stack.html" (dict "number" $n "symbol" (or $p.Params.arte (path.Base $p.Path))) }}
       </a>

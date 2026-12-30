@@ -21,7 +21,9 @@
       {{ end }}>
       <h2 id="comments-heading">{{ cond $pt "Comentários" "Comments" }}</h2>
       <button type="button" aria-expanded="false" aria-controls="discussion">{{ partial "icon.html" (cond (eq $provider "giscus") "github" "chat") }}{{ cond $pt "Ver comentários" "View comments" }}</button>
-      <p class="hint">{{ if eq $provider "giscus" }}{{ cond $pt "Para comentar via Giscus, entre com o GitHub." "Sign in with GitHub to comment with Giscus." }}{{ else }}{{ cond $pt "O Disqus será carregado ao abrir os comentários." "Disqus loads when you open the comments." }}{{ end }}</p>
+      <p class="hint">{{ if eq $provider "giscus" }}{{ cond $pt "Para comentar via Giscus, entre com o GitHub." "Sign in with GitHub to comment with Giscus." }}{{ else }}{{ cond $pt "O Disqus será carregado ao abrir os comentários." "Disqus loads when you open the comments." }}{{ end }}
+        {{ with site.GetPage "/policies" }}<a href="{{ .RelPermalink }}#comments">{{ cond $pt "Regras dos comentários" "Comment policy" }}</a>{{ end }}
+      </p>
       <div id="discussion" hidden aria-live="polite">
         {{ if $preview }}{{ cond $pt "Prévia local. O envio de comentários está desativado." "Local preview. Posting comments is disabled." }}{{ end }}
       </div>

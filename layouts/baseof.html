@@ -7,13 +7,13 @@
     try {
       const html = document.documentElement
       const p = localStorage.getItem('ms_p')
-      html.dataset.p = /^[0-7]$/.test(p) ? p : '0'
+      html.dataset.p = /^\d+$/.test(p) && Number(p) < {{ len site.Params.palettes }} ? String(Number(p)) : '0'
       html.dataset.m = localStorage.getItem('ms_m') === 'light' ? 'light' : 'dark'
       html.dataset.layout = localStorage.getItem('ms_v') || 'list'
     } catch {}
   </script>
   {{ $pageTitle := "m7.blog.br" }}
-  {{ if not .IsHome }}{{ $pageTitle = printf "%s – m7.blog.br" .Title }}{{ end }}
+  {{ if not .IsHome }}{{ $pageTitle = printf "%s - m7.blog.br" .Title }}{{ end }}
   {{ $description := or .Description (partial "words.html" (slice "Anotações de Mateus Sena sobre tecnologia, laboratórios e estudos pessoais." "Mateus Sena’s notes on technology, labs and personal studies.")) }}
   <title>{{ $pageTitle }}</title>
   <meta name="author" content="{{ site.Params.author }}">
@@ -42,8 +42,10 @@
   <main id="view">
     {{ block "main" . }}{{ end }}
     <footer>
-      <span>{{ if site.Data.demo }}{{ partial "words.html" (slice "Prévia do blog · Textos de exemplo" "Preview · Sample articles") }}{{ else }}© {{ site.Params.brand }}{{ end }}</span>
-      <button id="top">{{ partial "words.html" (slice "Voltar ao topo" "Back to top") }}</button>
+      <span>{{ if site.Data.demo }}{{ partial "words.html" (slice "Prévia do blog · Textos de exemplo" "Preview · Sample articles") }}{{ else }}© {{ site.Params.brand }}{{ end }}
+        {{ with site.GetPage "/policies" }} · <a href="{{ .RelPermalink }}">{{ partial "words.html" (slice "Políticas" "Policies") }}</a>{{ end }}
+      </span>
+      <button id="top" type="button">{{ partial "icon.html" "arrow-up" }}{{ partial "words.html" (slice "Voltar ao topo" "Back to top") }}</button>
     </footer>
   </main>
 </div>
@@ -51,5 +53,8 @@
 <div id="toast" role="status"></div>
 {{ if .Store.Get "hasMermaid" }}{{ partial "scripts/mermaid.html" . }}{{ end }}
 {{ if .Store.Get "hasMath" }}{{ partial "scripts/katex.html" . }}{{ end }}
+{{ with .Store.Get "disqusCount" }}
+<script id="dsq-count-scr" src="https://{{ . }}.disqus.com/count.js" async></script>
+{{ end }}
 </body>
 </html>

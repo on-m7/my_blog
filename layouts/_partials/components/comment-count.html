@@ -1,0 +1,7 @@
+{{- $short := site.Params.disqusShortname -}}
+{{- $live := and hugo.IsProduction (not hugo.IsServer) (not site.Data.demo) (eq (urls.Parse site.BaseURL).Host "m7.blog.br") -}}
+{{- if and $live (eq site.Params.commentProvider "disqus") $short (ne .Params.comments false) (not .Draft) -}}
+  {{- if not (findRE "^[a-zA-Z0-9-]+$" $short) }}{{ errorf "disqusShortname inválido" }}{{ end -}}
+  {{- page.Store.Set "disqusCount" $short -}}
+  <span class="disqus-comment-count" data-disqus-identifier="{{ .RelPermalink }}"></span>
+{{- end -}}

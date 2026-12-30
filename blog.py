@@ -139,7 +139,7 @@ def demo_site(dest):
         section = dest / "content" / name
         section.mkdir(parents=True, exist_ok=True)
         for page in (ROOT / "content" / name).glob("*.md"):
-            if page.name.startswith(("_index.", "about.")):
+            if page.name.startswith(("_index.", "about.", "policies.")):
                 shutil.copy2(page, section)
     for folder in (*SECTIONS, "tags"):
         shutil.copytree(ROOT / "examples" / folder, dest / "content" / folder, dirs_exist_ok=True)

@@ -25,8 +25,6 @@ class BlogTests(unittest.TestCase):
         sample = cls.root / "content/posts/lab-cka/index.md"
         with sample.open("a") as f:
             f.write('\n{{< youtube id="0RKpf3rK57I" >}}\n')
-        config = cls.root / "hugo.yaml"
-        config.write_text(config.read_text().replace('disqusShortname: ""','disqusShortname: "test-only"'))
         cls.data = generate(cls.root, ROOT / "examples/views.json")
         with patch.dict(os.environ, {"CI": "false"}):
             hugo("--quiet", root=cls.root)
@@ -63,10 +61,11 @@ class BlogTests(unittest.TestCase):
     def test_article(self):
         page = (self.out/"posts/lab-cka/index.html").read_text()
         self.assertIn('youtube.com/embed/0RKpf3rK57I', page)
-        self.assertNotIn('test-only.disqus.com/embed.js', page)
+        self.assertNotIn('disqus.com/embed.js', page)
+        self.assertNotIn('disqus.com/count.js', (self.out / "index.html").read_text())
         self.assertIn('data-preview="true"', page)
         self.assertIn('hextra-code-block', page)
-        self.assertIn('<title>Como montei meu laboratório de Kubernetes – m7.blog.br</title>', page)
+        self.assertIn('<title>Como montei meu laboratório de Kubernetes - m7.blog.br</title>', page)
         self.assertIn('<meta name="author" content="Mateus Sena">', page)
         self.assertIn('<meta property="og:site_name" content="m7">', page)
 
@@ -76,7 +75,7 @@ class BlogTests(unittest.TestCase):
         self.assertIn('href="/favicon.svg"', home)
         self.assertTrue((self.out/"favicon.svg").is_file())
         rss = ElementTree.parse(self.out/"index.xml")
-        self.assertEqual(rss.findtext("channel/title"), "m7 — Mateus Sena")
+        self.assertEqual(rss.findtext("channel/title"), "Blog m7")
         self.assertEqual(rss.find("channel/item").findtext("{http://purl.org/dc/elements/1.1/}creator"),
                          "Mateus Sena")
 
@@ -88,10 +87,22 @@ class BlogTests(unittest.TestCase):
                      'eBPF<small>1', 'Kubernetes<small>2', 'Linux<small>2',
                      'Da criação das máquinas virtuais ao primeiro Pod'):
             self.assertIn(item, html)
-        self.assertEqual(html.count('data-pal="'), 8)
+        self.assertEqual(html.count('data-pal="'), 12)
         self.assertNotIn('/posts/lab-cka/',html.split('id="items"')[1])
         self.assertIn('circle r="39"', html)
         self.assertNotIn('hextra-nav-container',html)
+
+    def test_palette_choices(self):
+        slugs = "grafite azul salvia areia lavanda terracota bordo petroleo papel oliva indigo nevoa".split()
+        css = (ROOT / "assets/css/custom.css").read_text()
+        for prefix, names in (("", ["Papel", "Oliva", "Índigo", "Névoa"]),
+                              ("en/", ["Paper", "Olive", "Indigo", "Mist"])):
+            home = (self.out / prefix / "index.html").read_text()
+            for i, slug in enumerate(slugs):
+                self.assertIn(f'data-pal="{i}" data-slug="{slug}"', home)
+            for i, name in enumerate(names, 8):
+                self.assertIn(f'<i></i>{name}<svg', home)
+                self.assertIn(f'[data-m="light"][data-p="{i}"]', css)
 
     def test_filters(self):
         for section, count in {'notes':2, 'labs':3, 'off-topic':2,
@@ -111,7 +122,7 @@ class BlogTests(unittest.TestCase):
 
     def test_settings(self):
         home = (self.out/"about/index.html").read_text()
-        self.assertIn("<title>Sobre – m7.blog.br</title>", home)
+        self.assertIn("<title>Sobre - m7.blog.br</title>", home)
         self.assertIn('role="switch"', home)
         self.assertIn('id="languages"', home)
         self.assertIn('href="/en/about/" hreflang="en-US"', home)
@@ -135,6 +146,36 @@ class BlogTests(unittest.TestCase):
             for old in ("sobre", "laboratorios", "arquivo", "notas"):
                 self.assertFalse((self.out / prefix / old / "index.html").exists())
         self.assertIn("Redes<small>", (self.out / "index.html").read_text())
+
+    def test_back_to_top(self):
+        for file in self.out.rglob("*.html"):
+            html = file.read_text()
+            if '<footer>' not in html:
+                continue
+            label = "Back to top" if file.relative_to(self.out).parts[0] == "en" else "Voltar ao topo"
+            self.assertEqual(html.count('id="top"'), 1, file)
+            button = html.split('id="top"', 1)[1].split('</button>', 1)[0]
+            self.assertIn('aria-hidden="true"', button, file)
+            self.assertIn(label, button, file)
+
+    def test_blog_policies(self):
+        for lang, prefix, alt in (("pt", "", "en/"), ("en", "en/", "")):
+            folder = self.out / prefix
+            path = f"/{prefix}policies/"
+            page = (folder / "policies/index.html").read_text()
+            self.assertIn('class="label site-title">Blog m7</div>', page)
+            self.assertIn(f'href="/{alt}policies/" hreflang=', page)
+            for anchor in ("comments", "terms", "copyright"):
+                self.assertIn(f'<h2 id="{anchor}">', page)
+            self.assertNotIn('id="discussion"', page)
+            self.assertNotIn("disqus.com/", page)
+            self.assertIn(f'href="{path}"', (folder / "index.html").read_text())
+            post = (folder / "posts/ebpf/index.html").read_text()
+            self.assertIn(f'href="{path}#comments"', post)
+            sitemap = ElementTree.parse(self.out / lang / "sitemap.xml")
+            self.assertIn("https://m7.blog.br" + path,
+                          {loc.text for loc in sitemap.findall(".//{*}loc")})
+            self.assertNotIn(path, (folder / "index.xml").read_text())
 
     def test_path_redirects(self):
         rules = {src: (dst, code) for src, dst, code in
@@ -162,9 +203,21 @@ class BlogTests(unittest.TestCase):
                 config.write_text(settings)
                 hugo("--quiet", "--baseURL", "https://m7.blog.br/", root=root)
                 return post.read_text()
-            self.assertNotIn('id="comments"', render(initial))
-            disqus = render(initial.replace('disqusShortname: ""','disqusShortname: "test-only"'))
-            self.assertIn('https://test-only.disqus.com/embed.js', disqus)
+            home = root / "public/index.html"
+            disabled = initial.replace('disqusShortname: "m7blog"', 'disqusShortname: ""')
+            self.assertNotIn('id="comments"', render(disabled))
+            self.assertNotIn('disqus.com/count.js', home.read_text())
+            disqus = render(initial)
+            self.assertIn('https://m7blog.disqus.com/embed.js', disqus)
+            self.assertIn('data-url="https://m7.blog.br/posts/ebpf/"', disqus)
+            self.assertNotIn('disqus.com/count.js', disqus)
+            self.assertEqual(home.read_text().count('https://m7blog.disqus.com/count.js'), 1)
+            self.assertIn('data-disqus-identifier="/posts/ebpf/"', home.read_text())
+            self.assertIn('data-disqus-identifier="/posts/git/"', home.read_text())
+            self.assertIn('data-disqus-identifier="/en/posts/ebpf/"', (root / "public/en/index.html").read_text())
+            self.assertNotIn('disqus.com/', (root / "public/about/index.html").read_text())
+            hugo("--quiet", "--baseURL", "https://preview.example.org/", root=root)
+            self.assertNotIn("disqus.com/", home.read_text() + post.read_text())
             self.assertIn('data-identifier="/posts/ebpf/"', disqus)
             self.assertNotIn('data-repo=', disqus)
             settings = initial.replace('commentProvider: disqus', 'commentProvider: giscus')
@@ -174,9 +227,13 @@ class BlogTests(unittest.TestCase):
             self.assertIn('data-repo-id="sample"', giscus)
             self.assertIn('data-category-id="test"', giscus)
             self.assertNotIn('data-disqus=', giscus)
+            self.assertNotIn('disqus.com/', home.read_text())
             md = root/"content/posts/ebpf/index.md"
             md.write_text(md.read_text().replace("---", "---\ncomments: false", 1))
             self.assertNotIn('id="comments"', render(settings))
+
+            self.assertNotIn('id="comments"', render(initial))
+            self.assertNotIn('data-disqus-identifier="/posts/ebpf/"', home.read_text())
 
     def test_empty_blog_layout(self):
         with tempfile.TemporaryDirectory() as work:
@@ -195,6 +252,7 @@ class BlogTests(unittest.TestCase):
             for part in ('class="feature intro"', 'Nenhum artigo publicado', 'id="side"',
                          'class="primary"', 'class="art"'):
                 self.assertIn(part,home)
+            self.assertNotIn("disqus.com/", home)
             self.assertNotIn("Artigo de exemplo",home)
             self.assertNotIn("Como montei meu laboratório",home)
 

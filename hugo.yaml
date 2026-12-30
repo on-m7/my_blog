@@ -1,8 +1,22 @@
 baseURL: https://m7.blog.br/
-title: m7 — Mateus Sena
+title: Blog m7
 params:
   author: Mateus Sena
   brand: m7
+  # A posição é o ID salvo no navegador. Acrescente novas cores no fim.
+  palettes:
+    - {slug: grafite, pt: Grafite, en: Graphite}
+    - {slug: azul, pt: Azul-ardósia, en: Slate blue}
+    - {slug: salvia, pt: Verde-sálvia, en: Sage}
+    - {slug: areia, pt: Areia, en: Sand}
+    - {slug: lavanda, pt: Lavanda, en: Lavender}
+    - {slug: terracota, pt: Terracota, en: Terracotta}
+    - {slug: bordo, pt: Bordô, en: Burgundy}
+    - {slug: petroleo, pt: Azul-petróleo, en: Teal}
+    - {slug: papel, pt: Papel, en: Paper}
+    - {slug: oliva, pt: Oliva, en: Olive}
+    - {slug: indigo, pt: Índigo, en: Indigo}
+    - {slug: nevoa, pt: Névoa, en: Mist}
   theme:
     default: system
     displayToggle: true
@@ -15,7 +29,7 @@ params:
     copy:
       enable: true
   commentProvider: disqus
-  disqusShortname: ""
+  disqusShortname: "m7blog"
   giscus:
     repo: on-m7/my_blog
     repoID: ""

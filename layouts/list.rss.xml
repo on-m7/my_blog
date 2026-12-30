@@ -8,14 +8,14 @@
 {{ end }}
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
 <channel>
-  <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} — m7{{ end }}</title>
+  <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} - m7{{ end }}</title>
   <link>{{ .Permalink }}</link>
-  <description>{{ if .IsHome }}{{ partial "words.html" (slice "Artigos de Mateus Sena sobre Linux, DevOps e infraestrutura." "Mateus Sena’s articles on Linux, DevOps and infrastructure.") }}{{ else }}{{ .Title }} — m7{{ end }}</description>
+  <description>{{ if .IsHome }}{{ partial "words.html" (slice "Artigos de Mateus Sena sobre Linux, DevOps e infraestrutura." "Mateus Sena’s articles on Linux, DevOps and infrastructure.") }}{{ else }}{{ .Title }} - m7{{ end }}</description>
   <language>{{ site.Language.Lang }}</language>
   {{ with .OutputFormats.Get "RSS" }}<atom:link href="{{ .Permalink }}" rel="self" type="application/rss+xml" />{{ end }}
   {{ range first 20 $pages.ByDate.Reverse }}
     <item>
-      <title>{{ .Title }} — m7</title><link>{{ .Permalink }}</link>
+      <title>{{ .Title }} - m7</title><link>{{ .Permalink }}</link>
       <dc:creator>{{ site.Params.author }}</dc:creator>
       <guid>{{ .Permalink }}</guid>
       <pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>

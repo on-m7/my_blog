@@ -16,9 +16,8 @@
       <summary aria-label="{{ cond $pt "Paleta de cores" "Color palette" }}"><i></i>{{ partial "icon.html" "down" }}</summary>
       <div class="choices">
         <div class="picker-label">{{ cond $pt "Paleta de cores" "Color palette" }}</div>
-        {{ $labels := cond $pt (slice "Grafite" "Azul-ardósia" "Verde-sálvia" "Areia" "Lavanda" "Terracota" "Bordô" "Azul-petróleo") (slice "Graphite" "Slate blue" "Sage" "Sand" "Lavender" "Terracotta" "Burgundy" "Teal") }}
-        {{ range $n, $label := $labels }}
-          <button data-pal="{{ $n }}"><i></i>{{ $label }}{{ partial "icon.html" "check" }}</button>
+        {{ range $n, $palette := site.Params.palettes }}
+          <button data-pal="{{ $n }}" data-slug="{{ $palette.slug }}"><i></i>{{ cond $pt $palette.pt $palette.en }}{{ partial "icon.html" "check" }}</button>
         {{ end }}
       </div>
     </details>
