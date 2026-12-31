@@ -132,6 +132,11 @@ def demo_site(dest):
         shutil.copytree(ROOT / name, dest / name, dirs_exist_ok=True,
                         ignore=shutil.ignore_patterns(".*"))
     shutil.copy2(ROOT / "hugo.yaml", dest / "hugo.yaml")
+    # A demonstração usa a marca do blog sem copiar verificações de domínio.
+    (dest / "static").mkdir(exist_ok=True)
+    for pattern in ("favicon*", "apple-touch-icon.png", "android-chrome-*.png", "site.webmanifest"):
+        for icon in (ROOT / "static").glob(pattern):
+            shutil.copy2(icon, dest / "static")
     (dest / "data").mkdir(exist_ok=True)
     (dest / "data/demo.json").write_text('{"active": true}', encoding="utf-8")
     # Só os arquivos de navegação entram na cópia de demonstração.

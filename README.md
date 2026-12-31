@@ -34,11 +34,11 @@ A paleta, o modo de cor e a visualização da lista ficam no armazenamento local
 
 Em `hugo.yaml`, selecione um valor de `params.commentProvider`.
 
-- `disqus` usa o identificador público do site em `params.disqusShortname`. Em produção, listas com artigos que aceitam comentários carregam o contador do Disqus. O identificador é o caminho do artigo em cada idioma. A conversa completa só carrega ao abrir os comentários.
+- `disqus` usa o identificador público do site em `params.disqusShortname`. Em produção, listas com artigos que aceitam comentários carregam o contador do Disqus. O identificador é o caminho do artigo em cada idioma. A discussão e o formulário carregam automaticamente no fim do artigo.
 - `giscus` usa um repositório público com Discussions e o aplicativo Giscus instalado. Copie os valores de `data-repo`, `data-repo-id`, `data-category` e `data-category-id` do [configurador](https://giscus.app/pt) para `repo`, `repoID`, `category` e `categoryID` em `params.giscus`. A categoria precisa existir no repositório. Cada URL de artigo tem uma conversa própria.
 - `none` desliga a seção. Para desativá-la em um único artigo, defina `comments: false` no front matter.
 
-Sem os identificadores, a seção fica oculta no site público. A demonstração e o servidor local mostram apenas a interface, sem carregar serviços externos de comentários. No domínio principal, o provedor configurado carrega quando o leitor abre a seção ou retorna da autenticação do Giscus.
+Sem os identificadores, a seção fica oculta no site público. A demonstração e o servidor local mostram apenas a interface, sem carregar serviços externos de comentários. No domínio principal, o provedor configurado carrega ao abrir o artigo.
 
 ## Descoberta de páginas
 
