@@ -73,7 +73,15 @@ class BlogTests(unittest.TestCase):
         home = (self.out/"index.html").read_text()
         self.assertIn('<title>m7.blog.br</title>', home)
         self.assertIn('href="/favicon.svg"', home)
-        self.assertTrue((self.out/"favicon.svg").is_file())
+        manifest = json.loads((self.out / "site.webmanifest").read_text())
+        self.assertEqual(manifest["name"], "Blog m7")
+        for name in ("favicon.svg", "favicon.ico", "favicon-96x96.png", "apple-touch-icon.png",
+                     "site.webmanifest"):
+            self.assertIn(f'href="/{name}"', home)
+            self.assertEqual((self.out / name).read_bytes(), (ROOT / "static" / name).read_bytes())
+        for icon in manifest["icons"]:
+            name = icon["src"].lstrip("/")
+            self.assertEqual((self.out / name).read_bytes(), (ROOT / "static" / name).read_bytes())
         rss = ElementTree.parse(self.out/"index.xml")
         self.assertEqual(rss.findtext("channel/title"), "Blog m7")
         self.assertEqual(rss.find("channel/item").findtext("{http://purl.org/dc/elements/1.1/}creator"),
@@ -210,6 +218,11 @@ class BlogTests(unittest.TestCase):
             disqus = render(initial)
             self.assertIn('https://m7blog.disqus.com/embed.js', disqus)
             self.assertIn('data-url="https://m7.blog.br/posts/ebpf/"', disqus)
+            for html in (disqus, (root / "public/en/posts/ebpf/index.html").read_text()):
+                self.assertIn('<div id="discussion">', html)
+                self.assertEqual(html.count('id="disqus_thread"'), 1)
+                self.assertNotIn('aria-controls="discussion"', html)
+                self.assertEqual(html.count('https://m7blog.disqus.com/embed.js'), 1)
             self.assertNotIn('disqus.com/count.js', disqus)
             self.assertEqual(home.read_text().count('https://m7blog.disqus.com/count.js'), 1)
             self.assertIn('data-disqus-identifier="/posts/ebpf/"', home.read_text())

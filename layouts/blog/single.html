@@ -11,10 +11,10 @@
     {{ partial "components/comments.html" . }}
   </article>
   {{ if .Fragments.Headings }}
-  <div class="toc">
-    <div class="label">{{ cond $pt "Neste artigo" "On this page" }}</div>
+  <details class="toc" open>
+    <summary class="label">{{ cond $pt "Neste artigo" "On this page" }}</summary>
     {{ .TableOfContents }}
-  </div>
+  </details>
   {{ end }}
 </div>
 {{ end }}

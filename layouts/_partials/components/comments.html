@@ -20,12 +20,17 @@
       {{ else }}data-repo="{{ $g.repo }}" data-repo-id="{{ $g.repoID }}" data-category="{{ $g.category }}" data-category-id="{{ $g.categoryID }}"
       {{ end }}>
       <h2 id="comments-heading">{{ cond $pt "Comentários" "Comments" }}</h2>
-      <button type="button" aria-expanded="false" aria-controls="discussion">{{ partial "icon.html" (cond (eq $provider "giscus") "github" "chat") }}{{ cond $pt "Ver comentários" "View comments" }}</button>
-      <p class="hint">{{ if eq $provider "giscus" }}{{ cond $pt "Para comentar via Giscus, entre com o GitHub." "Sign in with GitHub to comment with Giscus." }}{{ else }}{{ cond $pt "O Disqus será carregado ao abrir os comentários." "Disqus loads when you open the comments." }}{{ end }}
+      <p class="hint">
+        {{ if eq $provider "giscus" }}{{ cond $pt "Para comentar via Giscus, entre com o GitHub." "Sign in with GitHub to comment with Giscus." }}{{ end }}
         {{ with site.GetPage "/policies" }}<a href="{{ .RelPermalink }}#comments">{{ cond $pt "Regras dos comentários" "Comment policy" }}</a>{{ end }}
       </p>
-      <div id="discussion" hidden aria-live="polite">
-        {{ if $preview }}{{ cond $pt "Prévia local. O envio de comentários está desativado." "Local preview. Posting comments is disabled." }}{{ end }}
+      <div id="discussion">
+        {{ if $preview }}
+          {{ cond $pt "Prévia local. O envio de comentários está desativado." "Local preview. Posting comments is disabled." }}
+        {{ else }}
+          <div {{ if eq $provider "disqus" }}id="disqus_thread"{{ else }}class="giscus"{{ end }}></div>
+          <noscript>{{ cond $pt "Ative o JavaScript para ler e escrever comentários." "Enable JavaScript to read and post comments." }}</noscript>
+        {{ end }}
       </div>
     </section>
   {{- end -}}

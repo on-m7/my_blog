@@ -1,3 +1,4 @@
+{{ if .Attributes.fold }}<details class="fold-code"><summary>{{ .Attributes.fold }}</summary>{{ end }}
 {{ $block := transform.HighlightCodeBlock . }}
 <div class="code hextra-code-block">
   <div class="codebar">
@@ -6,3 +7,4 @@
   </div>
   {{ $block.Wrapped }}
 </div>
+{{ if .Attributes.fold }}</details>{{ end }}

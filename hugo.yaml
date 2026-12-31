@@ -23,6 +23,9 @@ params:
   footer:
     displayCopyright: false
     displayPoweredBy: false
+  mermaid:
+    base: https://cdn.jsdelivr.net/npm/mermaid@11.12.2/dist
+    js: mermaid.min.js
   search:
     enable: false
   highlight:

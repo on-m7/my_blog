@@ -14,6 +14,14 @@
     timer = setTimeout(() => box.classList.remove('show'), 1550)
   }
 
+  const toc = $('details.toc')
+  if (toc) {
+    const narrow = matchMedia('(max-width: 1120px)')
+    const setToc = () => { toc.open = !narrow.matches }
+    setToc()
+    narrow.addEventListener('change', setToc)
+  }
+
   const pickers = all('.picker')
   function closeMenus(except) {
     pickers.forEach(el => { if (el !== except) el.open = false })
@@ -176,28 +184,13 @@
     if (e.key === '/') { e.preventDefault(); $('#search').click() }
   })
   const comments = $('section#comments')
-  if (comments) {
+  if (comments && !comments.dataset.preview) {
     const cfg = comments.dataset
-    const btn = comments.querySelector('button')
     const thread = $('#discussion')
-    const initial = btn.innerHTML
-    let loaded = false
-    btn.onclick = () => {
-      thread.hidden = !thread.hidden
-      btn.setAttribute('aria-expanded', !thread.hidden)
-      if (thread.hidden) {
-        btn.innerHTML = initial
-        return
-      }
-      btn.textContent = pt ? 'Ocultar comentários' : 'Hide comments'
-      if (loaded || cfg.preview) return
-      loaded = true
-      thread.replaceChildren()
-      const mount = document.createElement('div')
+    function loadComments() {
       const embed = document.createElement('script')
       embed.async = true
       if (cfg.disqus) {
-        mount.id = 'disqus_thread'
         window.disqus_config = function () {
           this.page.url = cfg.url
           this.page.identifier = cfg.identifier
@@ -205,7 +198,6 @@
         }
         embed.src = cfg.disqus
       } else {
-        mount.className = 'giscus'
         embed.src = 'https://giscus.app/client.js'
         embed.crossOrigin = 'anonymous'
         Object.assign(embed.dataset, {
@@ -215,12 +207,19 @@
         })
       }
       embed.onerror = () => {
-        loaded = false
-        thread.textContent = pt ? 'Não foi possível carregar. Feche e tente de novo.' : 'Failed to load. Close and try again.'
+        embed.remove()
+        const retry = document.createElement('button')
+        retry.type = 'button'
+        retry.textContent = pt ? 'Falha ao carregar comentários. Tentar de novo' : 'Comments failed to load. Try again'
+        retry.onclick = () => {
+          retry.remove()
+          loadComments()
+        }
+        thread.append(retry)
       }
-      thread.append(mount, embed)
+      thread.append(embed)
     }
-    if (cfg.repo && query.has('giscus')) btn.click()
+    loadComments()
   }
 
   all('[data-copy]').forEach(b => b.onclick = async () => {
